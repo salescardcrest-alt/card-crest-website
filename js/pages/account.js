@@ -551,9 +551,14 @@
       '<div class="field"><label for="p-new">New password</label><input id="p-new" type="password" autocomplete="new-password">' + UI.pwMeterHtml() + '</div>' +
       '</div><button class="btn btn--primary btn--sm" style="margin-top:18px" data-save-pw>Update password</button></div>' +
 
-      '<div class="panel"><h2 class="h3" style="margin-bottom:8px">Demo data</h2>' +
+      '<div class="panel" style="margin-bottom:20px"><h2 class="h3" style="margin-bottom:8px">Demo data</h2>' +
       '<p class="muted small" style="margin-bottom:14px">Everything you do here is stored in your browser. Resetting restores the original demo dataset and signs you out.</p>' +
-      '<button class="btn btn--danger btn--sm" data-reset>Reset demo data</button></div>';
+      '<button class="btn btn--danger btn--sm" data-reset>Reset demo data</button></div>' +
+
+      '<div class="panel"><h2 class="h3" style="margin-bottom:8px">Delete account</h2>' +
+      '<p class="muted small" style="margin-bottom:14px">This permanently deletes your account and everything in it — transactions, applications, rewards, saved cards and Share &amp; Earn history. This cannot be undone.</p>' +
+      '<div class="field" style="max-width:320px"><label for="del-pw">Confirm your password</label><input id="del-pw" type="password" autocomplete="current-password"></div>' +
+      '<button class="btn btn--danger btn--sm" style="margin-top:14px" data-delete-account>Delete my account</button></div>';
 
     return {
       title: 'Profile | Card Crest',
@@ -754,6 +759,20 @@
               UI.toast('Demo data reset');
               w.CC.App.paintAuth();
               w.CC.Router.go('#/');
+            }, true);
+        };
+        root.querySelector('[data-delete-account]').onclick = function () {
+          var pwEl = root.querySelector('#del-pw'), pw = pwEl.value;
+          if (!pw) { pwEl.focus(); return UI.toast('Enter your password to confirm', 'error'); }
+          UI.confirm('Delete your account?',
+            'This permanently deletes your account and everything in it — transactions, applications, rewards, saved cards and Share & Earn history. This cannot be undone.',
+            'Delete my account', function () {
+              Auth.deleteAccount(pw).then(function (res) {
+                if (!res.ok) { pwEl.value = ''; return UI.toast(res.error, 'error'); }
+                UI.toast('Your account has been deleted');
+                w.CC.App.paintAuth();
+                w.CC.Router.go('#/');
+              });
             }, true);
         };
       }

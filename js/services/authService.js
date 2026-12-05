@@ -349,6 +349,28 @@
       return Promise.resolve({ ok: true });
     },
 
+    /* Permanently deletes the signed-in member's account and data. Needs the current password re-entered first.
+       The server (delete_my_account) refuses while an open Share & Earn request, pending payout or unredeemed
+       reward balance would otherwise be lost silently. */
+    deleteAccount: function (password) {
+      var u = Auth.current();
+      if (!u) return Promise.resolve(fail('You need to be signed in.'));
+      if (sb) {
+        return sb.auth.signInWithPassword({ email: u.email, password: password }).then(function (r) {
+          if (r.error) return fail('Your password is not correct.');
+          return sb.rpc('delete_my_account').then(function (r2) {
+            if (r2.error) return fail(friendly(r2.error));
+            Auth.logout();
+            return { ok: true };
+          });
+        }).catch(function (e) { return fail(friendly(e)); });
+      }
+      if (u.password !== password) return Promise.resolve(fail('Your password is not correct.'));
+      S.remove('users', u.id);
+      Auth.logout();
+      return Promise.resolve({ ok: true });
+    },
+
     /* Add a friend's code after sign up, the same as the app's "Have a friend's code?" box. The friend is paid once,
        and a member can only ever use one code (the database checks it, so the app and the website agree). */
     applyReferral: function (code) {
