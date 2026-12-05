@@ -33,6 +33,7 @@
   .adm-nav{position:static; max-height:none; overflow:visible}   /* one column here: a pinned menu would sit on top of the page content */
   .ftr__in{grid-template-columns:1fr 1fr 1fr; gap:28px}
   .ftr__brand{grid-column:1/-1}
+  .ftr__office{grid-template-columns:1fr; gap:16px}
 }
 
 @media (max-width:900px){
