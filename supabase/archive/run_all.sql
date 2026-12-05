@@ -1,3 +1,6 @@
+-- ARCHIVED — superseded by the numbered 02_*.sql through 11_*.sql files, which are the live source of truth.
+-- Kept for history only. Do not run this against the project.
+--
 -- Card Crest — run this once in Supabase → SQL Editor.
 
 create table if not exists public.profiles (

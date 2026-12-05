@@ -1,3 +1,6 @@
+-- ARCHIVED — superseded by 06_referrals.sql and 08_referrals_app.sql, which are the live source of truth.
+-- Kept for history only. Do not run this against the project.
+--
 -- ============================================================
 -- Card Crest — Refer & earn, ONE script for the website AND the app.
 -- Paste this whole file into Supabase → SQL Editor → Run. It is safe to run again.
