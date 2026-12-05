@@ -440,15 +440,18 @@ create table if not exists public.mk_cards (
   created_at timestamptz not null default now()
 );
 
-create table if not exists public.mk_kyc (
+-- pan/upi/account/ifsc are encrypted at rest (pgsodium) in pan_enc/upi_enc/account_enc/ifsc_enc below.
+-- public.mk_kyc (further down) is a view over this table that decrypts them for an authorized reader;
+-- nothing outside this file should query mk_kyc_raw directly.
+create table if not exists public.mk_kyc_raw (
   id          uuid primary key default gen_random_uuid(),
   user_id     uuid not null unique references auth.users(id) on delete cascade,
   status      text not null default 'PENDING' check (status in ('PENDING','APPROVED','REJECTED')),
   legal_name  text not null,
-  pan         text not null,        -- recommended: move to Supabase Vault / pgsodium for encryption at rest
-  upi         text not null default '',
-  account     text not null default '',
-  ifsc        text not null default '',
+  pan_enc     bytea,
+  upi_enc     bytea,
+  account_enc bytea,
+  ifsc_enc    bytea,
   review_note text not null default '',
   created_at  timestamptz not null default now(),
   reviewed_at timestamptz
@@ -623,7 +626,7 @@ create table if not exists public.mk_outbox (
 -- row level security: read only for the browser
 ------------------------------------------------------------
 do $$ declare t text; begin
-  foreach t in array array['mk_settings','mk_member','mk_airports','mk_fee_config','mk_cards','mk_kyc','mk_requests','mk_quota_use',
+  foreach t in array array['mk_settings','mk_member','mk_airports','mk_fee_config','mk_cards','mk_kyc_raw','mk_requests','mk_quota_use',
     'mk_proofs','mk_messages','mk_disputes','mk_ratings','mk_trust_events','mk_ledger','mk_payouts','mk_webhook_events','mk_audit_log','mk_outbox']
   loop
     execute format('alter table public.%I enable row level security', t);
@@ -639,7 +642,7 @@ returns boolean language sql stable security definer set search_path = public as
 $$;
 
 grant select on public.mk_member, public.mk_airports, public.mk_fee_config to authenticated;
-grant select on public.mk_cards, public.mk_kyc, public.mk_requests, public.mk_quota_use, public.mk_proofs, public.mk_messages,
+grant select on public.mk_cards, public.mk_kyc_raw, public.mk_requests, public.mk_quota_use, public.mk_proofs, public.mk_messages,
                 public.mk_disputes, public.mk_ratings, public.mk_trust_events, public.mk_ledger, public.mk_payouts,
                 public.mk_audit_log, public.mk_outbox to authenticated;
 
@@ -652,8 +655,51 @@ create policy "mk_fee read" on public.mk_fee_config for select to authenticated 
 
 drop policy if exists "mk_cards read" on public.mk_cards;
 create policy "mk_cards read" on public.mk_cards for select to authenticated using (owner_id = auth.uid() or public.is_admin());
-drop policy if exists "mk_kyc read" on public.mk_kyc;
-create policy "mk_kyc read" on public.mk_kyc for select to authenticated using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "mk_kyc read" on public.mk_kyc_raw;
+create policy "mk_kyc read" on public.mk_kyc_raw for select to authenticated using (user_id = auth.uid() or public.is_admin());
+
+------------------------------------------------------------
+-- KYC encryption at rest (pgsodium): pan/upi/account/ifsc are never stored in the clear.
+-- mk_kyc_key_id() and mk_kyc_decrypt() hold the only path to the key; mk_kyc (below) is the
+-- decrypting view every page and function should read instead of mk_kyc_raw.
+------------------------------------------------------------
+create extension if not exists pgsodium;
+
+do $$ begin
+  if not exists (select 1 from pgsodium.valid_key where name = 'mk_kyc_pii' and key_type = 'aead-det') then
+    perform pgsodium.create_key(key_type := 'aead-det', name := 'mk_kyc_pii');
+  end if;
+end $$;
+
+create or replace function public.mk_kyc_key_id()
+returns uuid language sql stable security definer set search_path = public, pgsodium as $$
+  select id from pgsodium.valid_key where name = 'mk_kyc_pii' and key_type = 'aead-det' order by created desc limit 1;
+$$;
+revoke all on function public.mk_kyc_key_id() from public, anon, authenticated;
+
+-- enc is this row's pan_enc/upi_enc/account_enc/ifsc_enc, rid is the row's own id (bound in as the AAD at
+-- encryption time so a ciphertext copied onto another row never decrypts). Returns '' for a null/empty value.
+create or replace function public.mk_kyc_decrypt(enc bytea, rid uuid)
+returns text language plpgsql stable security definer set search_path = public, pgsodium as $$
+begin
+  if enc is null then return ''; end if;
+  return convert_from(pgsodium.crypto_aead_det_decrypt(enc, convert_to(rid::text, 'utf8'), public.mk_kyc_key_id()), 'utf8');
+exception when others then return ''; end;
+$$;
+revoke all on function public.mk_kyc_decrypt(bytea, uuid) from public, anon, authenticated;
+grant execute on function public.mk_kyc_decrypt(bytea, uuid) to authenticated;
+
+create or replace view public.mk_kyc with (security_invoker = true) as
+select
+  id, user_id, status, legal_name,
+  public.mk_kyc_decrypt(pan_enc, id)     as pan,
+  public.mk_kyc_decrypt(upi_enc, id)     as upi,
+  public.mk_kyc_decrypt(account_enc, id) as account,
+  public.mk_kyc_decrypt(ifsc_enc, id)    as ifsc,
+  review_note, created_at, reviewed_at
+from public.mk_kyc_raw;
+
+grant select on public.mk_kyc to authenticated;
 drop policy if exists "mk_requests read" on public.mk_requests;
 create policy "mk_requests read" on public.mk_requests for select to authenticated
   using (buyer_id = auth.uid() or cardholder_id = auth.uid() or public.is_admin());
@@ -1490,12 +1536,12 @@ end $$;
 
 create or replace function public.mk_review_kyc(p jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare a uuid := public.mk_admin(); k public.mk_kyc; st text := p->>'status';
+declare a uuid := public.mk_admin(); k public.mk_kyc_raw; st text := p->>'status';
 begin
   if st not in ('APPROVED', 'REJECTED') then raise exception 'Choose approve or reject.'; end if;
-  select * into k from public.mk_kyc where id = (p->>'id')::uuid for update;
+  select * into k from public.mk_kyc_raw where id = (p->>'id')::uuid for update;
   if not found then raise exception 'KYC record not found.'; end if;
-  update public.mk_kyc set status = st, review_note = coalesce(p->>'note', ''), reviewed_at = now() where id = k.id;
+  update public.mk_kyc_raw set status = st, review_note = coalesce(p->>'note', ''), reviewed_at = now() where id = k.id;
   perform public.mk_notify(k.user_id, case when st = 'APPROVED' then 'KYC approved' else 'KYC needs changes' end,
     case when st = 'APPROVED' then 'You can now request payouts.' else coalesce(nullif(p->>'note', ''), 'Please re-submit your details.') end);
   perform public.mk_audit(a::text, 'kyc-' || lower(st), 'kyc', k.id::text);
@@ -1628,6 +1674,7 @@ create or replace function public.mk_submit_kyc(p jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := public.mk_me(); v_pan text := upper(trim(coalesce(p->>'pan', '')));
   v_upi text := trim(coalesce(p->>'upi', '')); v_acct text := trim(coalesce(p->>'account', '')); v_ifsc text := upper(trim(coalesce(p->>'ifsc', '')));
+  rid uuid; kid uuid := public.mk_kyc_key_id();
 begin
   if length(trim(coalesce(p->>'legalName', ''))) < 3 then raise exception 'Enter your name as on your PAN card.'; end if;
   if v_pan !~ '^[A-Z]{5}[0-9]{4}[A-Z]$' then raise exception 'Enter a valid PAN, like ABCDE1234F.'; end if;
@@ -1636,10 +1683,20 @@ begin
   elsif not (v_acct ~ '^\d{9,18}$' and v_ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$') then
     raise exception 'Give a UPI ID, or a bank account number with its IFSC.';
   end if;
-  insert into public.mk_kyc (user_id, legal_name, pan, upi, account, ifsc, status)
-  values (u, trim(p->>'legalName'), v_pan, v_upi, v_acct, v_ifsc, 'PENDING')
-  on conflict (user_id) do update set legal_name = excluded.legal_name, pan = excluded.pan, upi = excluded.upi,
-    account = excluded.account, ifsc = excluded.ifsc, status = 'PENDING', review_note = '', created_at = now(), reviewed_at = null;
+
+  insert into public.mk_kyc_raw (user_id, legal_name, status)
+  values (u, trim(p->>'legalName'), 'PENDING')
+  on conflict (user_id) do update set legal_name = excluded.legal_name, status = 'PENDING', review_note = '', created_at = now(), reviewed_at = null
+  returning id into rid;
+
+  -- pan/upi/account/ifsc are bound (as the AAD) to this row's own id, so a ciphertext can never be replayed onto another row
+  update public.mk_kyc_raw set
+    pan_enc     = pgsodium.crypto_aead_det_encrypt(convert_to(v_pan, 'utf8'), convert_to(rid::text, 'utf8'), kid),
+    upi_enc     = case when v_upi  <> '' then pgsodium.crypto_aead_det_encrypt(convert_to(v_upi, 'utf8'),  convert_to(rid::text, 'utf8'), kid) else null end,
+    account_enc = case when v_acct <> '' then pgsodium.crypto_aead_det_encrypt(convert_to(v_acct, 'utf8'), convert_to(rid::text, 'utf8'), kid) else null end,
+    ifsc_enc    = case when v_ifsc <> '' then pgsodium.crypto_aead_det_encrypt(convert_to(v_ifsc, 'utf8'), convert_to(rid::text, 'utf8'), kid) else null end
+  where id = rid;
+
   return jsonb_build_object('ok', true);
 end $$;
 

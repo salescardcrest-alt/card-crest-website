@@ -81,7 +81,7 @@ You can also open either page in a browser. The logic tests cover both lounge ty
 5. **Switch the mode:** `update mk_settings set value = 'live' where key = 'gateway_mode';` (this turns off `mk_test_payment`).
 6. **Timers.** The site runs the timers whenever someone opens a page. For reliability enable `pg_cron` and schedule `select public.mk_sweep();` every 5 minutes (the SQL file ends with the lines).
 7. **Notifications.** In-app notifications work now. Email and WhatsApp messages are queued in `mk_outbox`. A sender (Edge Function, Resend, WhatsApp Business API) needs to read the `QUEUED` rows.
-8. **KYC data.** PAN and bank details sit in `mk_kyc`, readable only by the owner and staff. Move them to Supabase Vault or pgsodium for encryption at rest before real users.
+8. **KYC data.** PAN and bank details are encrypted at rest with pgsodium in `mk_kyc_raw` (see `supabase/12_kyc_encryption_migrate.sql`); `mk_kyc` is a view that decrypts them for the owner or staff only.
 9. **Rotate the keys** that were pasted into chat earlier (secret and service-role keys).
 
 ## Things to check before launch
