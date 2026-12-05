@@ -1,6 +1,0 @@
-[26324:15072:1021/180923.409:WARNING:chrome\browser\extensions\external_registry_loader_win.cc:283] Error observing HKLM: 5
-[26324:15072:1021/180923.747:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
-[26324:15072:1021/180923.765:INFO:CONSOLE:295] "Uncaught SyntaxError: await is only valid in async functions and the top level bodies of modules", source: http://localhost:3000/tests/market.test.html?x=20555 (295)
-[26324:15072:1021/180923.769:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
-[26324:15072:1021/180923.792:WARNING:chrome\browser\edge_pinned_sites\pinned_sites_cache.cc:304] Cache isn't initialized
-[26324:15072:1021/180923.819:INFO:CONSOLE:6150] "[ProtocolLaunch] handler constructed; wiring port events.", source: chrome-extension://ndcpkimcihhghdcddljkfmmjccdmcmof/background.rollup.js (6150)
