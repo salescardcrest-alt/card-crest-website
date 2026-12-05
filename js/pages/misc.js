@@ -187,7 +187,9 @@
       ['Eligibility results', 'All eligibility results are estimates derived from information you provide. They are not offers of credit and do not bind any bank. Approval, credit limit, interest rate and fees are decided solely by the issuing bank.'],
       ['Cashback', 'Cashback is earned only on purchases we successfully track, and only when the merchant confirms them. Returns, cancellations, part refunds, use of other coupon sites and blocked tracking can all reduce or remove it.'],
       ['Rewards and redemption', 'Confirmed rewards can be redeemed above the stated minimum. We may reverse rewards credited in error or arising from fraudulent or abusive activity.'],
-      ['Your account', 'Keep your login details to yourself. You are responsible for activity on your account. We may suspend an account we reasonably believe is being used fraudulently.']
+      ['Your account', 'Keep your login details to yourself. You are responsible for activity on your account. We may suspend an account we reasonably believe is being used fraudulently.'],
+      ['Account deletion', 'You can delete your account at any time from Profile settings, or by writing to admin@cardcrest.in. Deletion is final. If you have an open Share & Earn request, a payout being processed, or an unredeemed reward balance, settle it first so nothing of value is lost.'],
+      ['Changes to these terms', 'We may update these terms as Card Crest changes. Continuing to use Card Crest after an update means you accept the revised terms.']
     ]],
     disclaimer: ['Disclaimer', [
       ['Your data is safe with us', 'We protect your information with encrypted connections (HTTPS), password protection handled by a secure sign-in service, and database rules that let each person see only their own records. Card Crest never asks for, or stores, your card number, CVV, PIN or OTP, and we do not sell your personal data. We work hard to keep your data safe, but no website or online service can promise absolute security, so please keep your password private and never share card or contact details with anyone, including in chat.'],
@@ -195,13 +197,12 @@
       ['Card details change', 'Banks revise fees, reward rates and benefits regularly, sometimes at short notice. Always confirm the current terms on the bank\'s own website before applying.'],
       ['Not financial advice', 'Card Crest provides information and comparison tools. It does not provide financial, tax or legal advice, and does not take your full circumstances into account. Consider getting independent advice before taking on credit.'],
       ['Borrowing responsibly', 'A credit card is borrowing. Interest on revolved balances in India commonly runs from 36% to 48% a year. Rewards never outweigh interest charges. Pay the full statement balance every month.'],
-      ['Demo build', 'This deployment runs in demo mode. Cashback tracking, applications, redemptions and payouts are simulated locally in your browser. No real bank, merchant or payment network is involved.']
+      ['Where things stand today', 'Your account, saved cards, applications and rewards are real and stored on our servers, not simulated in your browser. Applying for a card takes you to the real bank\'s own page. Share & Earn payments currently run in test mode — no real money moves — while we connect a live payment gateway; we will update this notice once that changes.']
     ]],
     cookies: ['Cookie policy', [
-      ['What we store', 'This build stores everything in your browser\'s local storage rather than in cookies: your session, saved cards, comparison selection, transactions and rewards.'],
-      ['Why', 'So that refreshing the page does not lose your place, and so the demo behaves like a real signed-in product.'],
-      ['Tracking', 'A production cashback platform uses affiliate tracking cookies set by the merchant network when you activate an offer. This demo does not set any such cookies, because no merchant network is connected.'],
-      ['Clearing it', 'Clear your browser storage for this site, or use the reset control in profile settings, and everything returns to the original demo state.']
+      ['What we store', 'Card Crest keeps your sign-in session in your browser\'s local storage, so you stay signed in between visits. Your account data itself — profile, saved cards, applications, transactions and rewards — is stored on our servers, not in your browser.'],
+      ['Tracking', 'Card Crest does not set any advertising or analytics tracking cookies. A future version may use affiliate tracking cookies, set by the merchant network, only when you activate a cashback offer — we will update this notice if that changes.'],
+      ['Clearing it', 'Clearing your browser\'s storage for this site signs you out. Your account data on our servers is unaffected, and everything reappears the next time you sign in.']
     ]]
   };
 
