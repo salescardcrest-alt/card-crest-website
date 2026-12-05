@@ -350,19 +350,24 @@
     },
 
     /* Permanently deletes the signed-in member's account and data. Needs the current password re-entered first.
-       The server (delete_my_account) refuses while an open Share & Earn request, pending payout or unredeemed
-       reward balance would otherwise be lost silently. */
+       Calls the same delete-account Edge Function the app uses (card-crest-android/supabase/functions/delete-account),
+       since both share one Supabase project. It checks check_account_deletable() first and refuses with a clear
+       reason while an open Share & Earn request, pending payout or unredeemed reward balance would otherwise be
+       lost silently, then deletes the account through GoTrue's admin API. */
     deleteAccount: function (password) {
       var u = Auth.current();
       if (!u) return Promise.resolve(fail('You need to be signed in.'));
       if (sb) {
         return sb.auth.signInWithPassword({ email: u.email, password: password }).then(function (r) {
           if (r.error) return fail('Your password is not correct.');
-          return sb.rpc('delete_my_account').then(function (r2) {
-            if (r2.error) return fail(friendly(r2.error));
-            Auth.logout();
-            return { ok: true };
-          });
+          var token = r.data && r.data.session && r.data.session.access_token;
+          if (!token) return fail('Could not confirm your session. Try again.');
+          return fetch(cfg.SUPABASE_URL + '/functions/v1/delete-account', {
+            method: 'POST', headers: { Authorization: 'Bearer ' + token }
+          }).then(function (resp) {
+            if (resp.ok) { Auth.logout(); return { ok: true }; }
+            return resp.text().then(function (t) { return fail(t || 'Could not delete the account. Try again.'); });
+          }, function () { return fail('Could not reach the server. Try again.'); });
         }).catch(function (e) { return fail(friendly(e)); });
       }
       if (u.password !== password) return Promise.resolve(fail('Your password is not correct.'));

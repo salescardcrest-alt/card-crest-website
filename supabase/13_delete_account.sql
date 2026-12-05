@@ -1,16 +1,23 @@
 -- Card Crest: let a member delete their own account and data from Profile and settings.
 -- Run this once in the Supabase SQL editor (after 02_data_tables.sql and 05_marketplace.sql). Safe to run again.
 --
--- delete_my_account() removes the signed-in member's auth.users row. Every table already cascades on that
--- (profile, transactions, applications, redemptions, referrals, notifications, saved cards, favourites, staff
--- permissions, KYC, marketplace cards, payouts, trust history), so this mostly just calls that one delete —
--- EXCEPT a handful of marketplace rows that record a deal between TWO members (a chat message, an uploaded
--- proof, a rating, a resolved dispute, a request itself). Deleting your account must not also erase the
--- other person's side of that history, so those columns are switched below to ON DELETE SET NULL: the row
--- survives, with your identity on it blanked out, same as "[deleted user]" on most platforms.
+-- The actual deletion goes through the card-crest-android repo's supabase/functions/delete-account Edge
+-- Function (shared by the app and the website, since they share this one Supabase project): it asks GoTrue
+-- who the caller's access token belongs to, then deletes that auth.users row through GoTrue's admin API —
+-- the properly-supported way to remove a Supabase Auth user, rather than a raw SQL delete here. Every table
+-- cascades on that (profile, transactions, applications, redemptions, referrals, notifications, saved cards,
+-- favourites, staff permissions, KYC, marketplace cards, payouts, trust history, gift card orders) — EXCEPT a
+-- handful of marketplace rows that record a deal between TWO members (a chat message, an uploaded proof, a
+-- rating, a resolved dispute, a request itself). Deleting your account must not also erase the other
+-- person's side of that history, so those columns are switched below to ON DELETE SET NULL: the row
+-- survives, with your identity on it blanked out, same as "[deleted user]" on most platforms. Before this
+-- file, those columns had no ON DELETE action at all, which would have made the Edge Function's deletion
+-- simply fail in the database for anyone who had ever used Share & Earn.
 --
--- Refused (with a clear reason) while the member has an open Share & Earn request, a payout being processed,
--- or an unredeemed reward balance, so nothing of real value is lost silently.
+-- check_account_deletable() is this file's own piece: the Edge Function calls it (with the member's own
+-- access token, so auth.uid() resolves correctly) before the destructive step, and it raises a clear reason
+-- to refuse while the member has an open Share & Earn request, a payout being processed, or an unredeemed
+-- reward balance — so nothing of real value is lost silently.
 
 alter table public.mk_requests alter column buyer_id drop not null;
 alter table public.mk_requests drop constraint if exists mk_requests_buyer_id_fkey;
@@ -44,7 +51,11 @@ alter table public.mk_ratings add constraint mk_ratings_ratee_id_fkey foreign ke
 alter table public.mk_payouts drop constraint if exists mk_payouts_user_id_fkey;
 alter table public.mk_payouts add constraint mk_payouts_user_id_fkey foreign key (user_id) references auth.users(id) on delete cascade;
 
-create or replace function public.delete_my_account()
+-- an earlier version of this file created delete_my_account(), which deleted the row itself via raw SQL;
+-- the Edge Function approach above replaced it, so drop it if it's still there from that earlier run
+drop function if exists public.delete_my_account();
+
+create or replace function public.check_account_deletable()
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := auth.uid(); bal numeric;
 begin
@@ -69,8 +80,7 @@ begin
     raise exception 'You have a Share & Earn wallet balance. Request a payout before deleting your account.';
   end if;
 
-  delete from auth.users where id = u;
   return jsonb_build_object('ok', true);
 end $$;
-revoke all on function public.delete_my_account() from public, anon, authenticated;
-grant execute on function public.delete_my_account() to authenticated;
+revoke all on function public.check_account_deletable() from public, anon, authenticated;
+grant execute on function public.check_account_deletable() to authenticated;
