@@ -200,17 +200,6 @@
     }, { passive: true });
   }
 
-  /* ---------------- demo strip ---------------- */
-  function initStrip() {
-    var strip = d.getElementById('demoStrip');
-    if (sessionStorage.getItem('cc.strip') === 'off') strip.hidden = true;
-    d.getElementById('demoStripX').onclick = function () {
-      strip.hidden = true;
-      try { sessionStorage.setItem('cc.strip', 'off'); } catch (e) {}
-    };
-  }
-
-
   /* Password-reset link: ask for the new password straight away. */
   App.askNewPassword = function () {
     if (w.CC.Auth.recoveryError) { w.CC.UI.toast(w.CC.Auth.recoveryError, "error"); w.CC.Auth.recoveryError = ""; return; }
@@ -337,7 +326,6 @@
       }
     } catch (e) { /* storage or history blocked: the person can still type the code */ }
     d.getElementById('yr').textContent = new Date().getFullYear();
-    initStrip();
     initSticky();
     initSheet();
     initSearch();

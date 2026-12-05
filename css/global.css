@@ -111,16 +111,7 @@ ul{margin:0; padding:0; list-style:none}
 .spread{display:flex; align-items:center; justify-content:space-between; gap:16px}
 .stack{display:flex; flex-direction:column; gap:14px}
 
-/* ---------- demo strip ---------- */
-.demo-strip{
-  background:var(--crest-d); color:#dff0e7; font-size:.8rem; text-align:center;
-  padding:9px 44px 9px 20px; position:relative; letter-spacing:.005em;
-}
-.demo-strip .dot{display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--leaf); margin-right:8px; vertical-align:middle; animation:pulse 2.4s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-.demo-strip__x{position:absolute; right:12px; top:50%; transform:translateY(-50%); background:none; border:0; color:#9dc7b4; font-size:1.3rem; line-height:1; cursor:pointer; padding:0 6px}
-.demo-strip__x:hover{color:#fff}
-.demo-strip[hidden]{display:none}
 
 /* ---------- header ---------- */
 .hdr{position:sticky; top:0; z-index:80; background:var(--hdr-bg); backdrop-filter:blur(14px); border-bottom:1px solid transparent; transition:border-color .25s, box-shadow .25s}
@@ -345,7 +336,6 @@ html[data-theme="dark"]{
 html[data-theme="dark"] body{background:var(--paper); color:var(--ink)}
 /* surfaces that used --ink as a dark fill must stay dark */
 html[data-theme="dark"] .toast, html[data-theme="dark"] .tray, html[data-theme="dark"] .admin-hd{background:#1e3a2e; color:#fff}
-html[data-theme="dark"] .demo-strip{background:#0a2a1d}
 html[data-theme="dark"] .btn--primary{color:#fff}
 html[data-theme="dark"] .brand__word{color:var(--ink)}
 html[data-theme="dark"] .brand__word em{background:linear-gradient(90deg,#2fbf85 0%,#6fe8b9 100%); -webkit-background-clip:text; background-clip:text}
