@@ -1,12 +1,13 @@
 -- Card Crest: staff permissions. The main admin chooses which admin sections a member may use.
 -- Run this once in the Supabase SQL Editor (after 02_data_tables.sql, 09_tracker_links.sql, 10_catalog_live.sql, and the app's
--- 11_cashback_claims.sql, 13_payouts_trust_leaderboard.sql and 14_home_banners.sql). It is safe to run again.
+-- 11_cashback_claims.sql, 13_payouts_trust_leaderboard.sql, 14_home_banners.sql and 19_app_popup.sql). It is safe to run again.
 --
 -- A member with a row in staff_permissions sees the Admin panel with ONLY the sections listed for them, and the database lets them
 -- change only the data of those sections. Main admins (profiles.role = 'admin') keep full access and are the only ones who can
 -- hand out or take back permissions.
 --
--- Sections that can be given: cards, stores, offers (catalogue), banners, trackers (tracker links), claims (missing cashback), reports (user reports).
+-- Sections that can be given: cards, stores, offers (catalogue), banners, popup (the app-open pop-up), trackers (tracker links),
+-- claims (missing cashback), reports (user reports).
 
 create table if not exists public.staff_permissions (
   user_id     uuid primary key references auth.users(id) on delete cascade,
@@ -82,6 +83,20 @@ create policy "banners: staff change by section" on storage.objects for update t
 drop policy if exists "banners: staff delete by section" on storage.objects;
 create policy "banners: staff delete by section" on storage.objects for delete to authenticated
   using (bucket_id = 'banners' and public.has_perm('banners'));
+
+-- the app-open pop-up: the row and its picture
+drop policy if exists "app_popup: staff by section" on public.app_popup;
+create policy "app_popup: staff by section" on public.app_popup for update to authenticated
+  using (public.has_perm('popup')) with check (public.has_perm('popup'));
+drop policy if exists "popups: staff upload by section" on storage.objects;
+create policy "popups: staff upload by section" on storage.objects for insert to authenticated
+  with check (bucket_id = 'popups' and public.has_perm('popup'));
+drop policy if exists "popups: staff change by section" on storage.objects;
+create policy "popups: staff change by section" on storage.objects for update to authenticated
+  using (bucket_id = 'popups' and public.has_perm('popup'));
+drop policy if exists "popups: staff delete by section" on storage.objects;
+create policy "popups: staff delete by section" on storage.objects for delete to authenticated
+  using (bucket_id = 'popups' and public.has_perm('popup'));
 
 -- staff need to read member names (claims and reports show who) but nothing is changed
 drop policy if exists "profiles: staff read" on public.profiles;

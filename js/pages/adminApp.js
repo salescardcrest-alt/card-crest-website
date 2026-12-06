@@ -1,13 +1,14 @@
 /* ============================================================
    Card Crest — pages/adminApp.js
-   Admin sections shared with the Android app's admin: Banners (home slideshow), Missing cashback claims, User reports.
-   Both admins read and write the same Supabase tables, so a change in one shows in the other.
-   Tables: home_banners (+ storage bucket "banners"), cashback_claims, user_reports. Needs Supabase (not available in demo mode).
+   Admin sections shared with the Android app's admin: Banners (home slideshow), Popup (shown when the app opens),
+   Missing cashback claims, User reports. Both admins read and write the same Supabase tables, so a change in one shows in the other.
+   Tables: home_banners (+ storage bucket "banners"), app_popup (+ storage bucket "popups"), cashback_claims, user_reports.
+   Needs Supabase (not available in demo mode).
    ============================================================ */
 (function (w, d) {
   'use strict';
   var UI = w.CC.UI, S = w.CC.Store, esc = UI.esc;
-  var AA = { sections: [['banners', 'Banners'], ['claims', 'Cashback claims'], ['reports', 'User reports']], views: {} };
+  var AA = { sections: [['banners', 'Banners'], ['popup', 'Popup'], ['claims', 'Cashback claims'], ['reports', 'User reports']], views: {} };
 
   var PAGES = [['coupons', 'All coupons'], ['offers', 'All stores'], ['apply-earn', 'Apply & Earn'], ['cards', 'Cards'], ['referrals', 'Refer & Earn'], ['earn', 'Share & Earn'],
     ['lounge', 'Lounge Access'], ['movies', 'Movie Offers'], ['compare', 'Compare cards'], ['leaderboard', 'Top savers'], ['rewards', 'Rewards']];
@@ -120,6 +121,91 @@
     });
   }
 
+  /* ---------------- popup (shown when the app opens) ---------------- */
+  AA.views.popup = function () {
+    return shell('popup', 'Shows once, right when the app opens, if switched on. An optional picture, a title, a message and where tapping it goes: a store, a page of the app or a web address. Picture up to 3 MB (JPG, PNG or WebP).');
+  };
+  function popupUrl(p) { return p.image_path ? w.CC_CONFIG.SUPABASE_URL + '/storage/v1/object/public/popups/' + p.image_path : ''; }
+  function drawPopup(box) {
+    sb().from('app_popup').select('*').eq('id', 'main').then(function (r) {
+      var body = box.querySelector('[data-aa-body]');
+      if (r.error || !r.data.length) { body.outerHTML = '<div class="note note--warn">' + esc(missing(r.error || { message: 'Not set up' }, 'supabase/19_app_popup.sql')) + '</div>'; return; }
+      var p = r.data[0], url = popupUrl(p);
+      body.outerHTML = '<div class="panel" style="margin-bottom:18px"><div class="row" style="justify-content:space-between; align-items:center">' +
+        '<div><strong>' + (p.enabled ? '<span class="badge badge--ok">Showing</span>' : '<span class="badge badge--grey">Hidden</span>') + '</strong>' +
+        '<p class="muted small" style="margin-top:4px">Switch the pop-up on or off for everyone.</p></div>' +
+        '<button class="btn btn--sm ' + (p.enabled ? 'btn--soft' : 'btn--primary') + '" id="pu-toggle">' + (p.enabled ? 'Hide' : 'Show') + '</button></div></div>' +
+        '<div class="panel" style="margin-bottom:18px"><h3 class="h3" style="margin-bottom:12px">Picture (optional)</h3>' +
+        (url ? '<img src="' + esc(url) + '" alt="" style="width:100%; max-width:420px; aspect-ratio:1.6; object-fit:cover; border-radius:8px; display:block; margin-bottom:10px">' : '') +
+        '<div class="form-grid"><div class="field"><label for="pu-file">' + (url ? 'Replace the picture' : 'Choose a picture') + '</label><input id="pu-file" type="file" accept="image/jpeg,image/png,image/webp"></div></div>' +
+        (url ? '<button class="btn btn--sm btn--soft" id="pu-remove" style="margin-top:8px">Remove picture</button>' : '') +
+        '<p class="err" id="pu-img-err" style="color:var(--danger); font-size:.88rem; display:none; margin-top:8px"></p></div>' +
+        '<div class="panel"><h3 class="h3" style="margin-bottom:12px">Text</h3><div class="form-grid">' +
+        '<div class="field"><label for="pu-title">Title</label><input id="pu-title" maxlength="80" value="' + esc(p.title) + '"></div>' +
+        '<div class="field"><label for="pu-body">Message</label><textarea id="pu-body" maxlength="400" rows="3">' + esc(p.body) + '</textarea></div>' +
+        '<div class="field"><label>When tapped, open</label><div data-pu-link>' + linkField(p.link) + '</div></div></div>' +
+        '<p class="err" id="pu-err" style="color:var(--danger); font-size:.88rem; display:none; margin-top:8px"></p>' +
+        '<button class="btn btn--primary btn--sm" id="pu-save" style="margin-top:12px">Save</button></div>';
+      bindPopup(box, p);
+    });
+  }
+  function bindPopup(box, row) {
+    function again() { box.innerHTML = intro(box) + '<p class="muted" data-aa-body>Loading…</p>'; drawPopup(box); }
+    box.onchange = function (e) {
+      if (!e.target.matches('[data-bn-kind]')) return;
+      e.target.closest('[data-bn-link]').querySelector('[data-bn-val]').innerHTML = linkValue(e.target.value, '');
+    };
+    var toggle = box.querySelector('#pu-toggle');
+    if (toggle) toggle.onclick = function () {
+      toggle.disabled = true;
+      sb().from('app_popup').update({ enabled: !row.enabled }).eq('id', 'main').then(function (r) {
+        if (r.error) { toggle.disabled = false; return UI.toast(r.error.message, 'error'); }
+        UI.toast(row.enabled ? 'Pop-up hidden' : 'Pop-up showing'); again();
+      });
+    };
+    var fileInput = box.querySelector('#pu-file');
+    if (fileInput) fileInput.onchange = function () {
+      var f = fileInput.files[0], err = box.querySelector('#pu-img-err');
+      function bad(m) { err.textContent = m; err.style.display = 'block'; fileInput.value = ''; }
+      err.style.display = 'none';
+      if (!f) return;
+      if (!TYPES[f.type]) return bad('The picture must be a JPG, PNG or WebP.');
+      if (f.size > 3145728) return bad('The picture must be 3 MB or smaller.');
+      var path = 'main-' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16) + '.' + TYPES[f.type];
+      fileInput.disabled = true;
+      sb().storage.from('popups').upload(path, f, { contentType: f.type, upsert: false }).then(function (u) {
+        if (u.error) throw u.error;
+        return sb().from('app_popup').update({ image_path: path }).eq('id', 'main');
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        UI.toast('Picture updated'); again();
+      }).catch(function (e2) { fileInput.disabled = false; bad(missing(e2, 'supabase/19_app_popup.sql')); });
+    };
+    var remove = box.querySelector('#pu-remove');
+    if (remove) remove.onclick = function () {
+      remove.disabled = true;
+      sb().from('app_popup').update({ image_path: '' }).eq('id', 'main').then(function (r) {
+        if (r.error) { remove.disabled = false; return UI.toast(r.error.message, 'error'); }
+        UI.toast('Picture removed'); again();
+      });
+    };
+    var save = box.querySelector('#pu-save');
+    if (save) save.onclick = function () {
+      var err = box.querySelector('#pu-err'), lk = readLink(box.querySelector('[data-pu-link]'));
+      function bad(m) { err.textContent = m; err.style.display = 'block'; }
+      err.style.display = 'none';
+      if (!lk.ok) return bad(lk.error);
+      save.disabled = true;
+      sb().from('app_popup').update({
+        title: box.querySelector('#pu-title').value.trim(), body: box.querySelector('#pu-body').value.trim(), link: lk.link
+      }).eq('id', 'main').then(function (r) {
+        save.disabled = false;
+        if (r.error) return bad(r.error.message);
+        UI.toast('Pop-up saved'); again();
+      });
+    };
+  }
+
   /* ---------------- missing cashback claims ---------------- */
   AA.views.claims = function () {
     return shell('claims', 'Purchases a member says did not track. Move a claim to reviewing, approved or rejected and add a reply: the member is notified automatically (in the app and on the website).');
@@ -186,6 +272,7 @@
   AA.bind = function (root) {
     var box;
     if ((box = root.querySelector('[data-aa="banners"]')) && sb()) drawBanners(box);
+    if ((box = root.querySelector('[data-aa="popup"]')) && sb()) drawPopup(box);
     if ((box = root.querySelector('[data-aa="claims"]')) && sb()) drawClaims(box);
     if ((box = root.querySelector('[data-aa="reports"]')) && sb()) drawReports(box);
     root.querySelectorAll('[data-aa]').forEach(function (b) {

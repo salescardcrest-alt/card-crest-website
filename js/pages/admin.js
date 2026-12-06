@@ -526,12 +526,12 @@
   var GROUPS = [
     ['Daily work', ['overview', 'approvals', 'transactions', 'rewards', 'applications', 'referrals', 'support']],
     ['Members and messages', ['users', 'announce', 'claims', 'reports']],
-    ['Catalogue', ['cards', 'stores', 'offers', 'banners', 'trackers']],
+    ['Catalogue', ['cards', 'stores', 'offers', 'banners', 'popup', 'trackers']],
     ['Share & Earn', ['market', 'mk-sharing', 'mk-disputes', 'mk-kyc', 'mk-fees', 'mk-payouts', 'mk-reports']],
     ['Staff', ['activity', 'staff']]
   ];
   var ICON = { overview: '\u25A6', approvals: '\u2713', transactions: '\u21C4', rewards: '\u2605', applications: '\u25A4', referrals: '\u2726', support: '?',
-    banners: '▤', claims: '⚑', reports: '⚐', trackers: '\u21AA', users: '\u263A', announce: '\u2709', cards: '\u25AD', stores: '\u25A3', offers: '%', market: '\u21CC', 'mk-disputes': '!', 'mk-kyc': '\u25C9',
+    banners: '▤', popup: '◉', claims: '⚑', reports: '⚐', trackers: '\u21AA', users: '\u263A', announce: '\u2709', cards: '\u25AD', stores: '\u25A3', offers: '%', market: '\u21CC', 'mk-disputes': '!', 'mk-kyc': '\u25C9',
     staff: '⚒','mk-sharing': '%', 'mk-fees': '\u20B9', 'mk-payouts': '\u2197', 'mk-reports': '\u2191', activity: '\u2630' };
   /* main admins see every section; a member with staff permissions sees only the sections they were given */
   function allow(k) { return Auth.isAdmin() || !!(w.CC.Staff && w.CC.Staff.can(k)); }

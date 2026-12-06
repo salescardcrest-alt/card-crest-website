@@ -14,6 +14,7 @@
     ['stores', 'Stores', 'Add and edit cashback stores and their rates.'],
     ['offers', 'Offers', 'Add and edit deals and coupons.'],
     ['banners', 'Banners', 'Manage the picture slideshow on the app Home.'],
+    ['popup', 'Popup', 'Manage the pop-up shown when the app opens, and switch it on or off.'],
     ['trackers', 'Tracker links', 'Set the tracker links for products, stores, cards and banks.'],
     ['claims', 'Cashback claims', 'Review missing-cashback claims and reply to members.'],
     ['reports', 'User reports', 'Review reports about members.']
