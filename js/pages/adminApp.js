@@ -84,8 +84,79 @@
           '<td>' + (b.active ? '<span class="badge badge--ok">Showing</span>' : '<span class="badge badge--grey">Hidden</span>') + '</td>' +
           '<td><div class="row" style="gap:6px; flex-wrap:nowrap"><button class="btn btn--xs btn--primary" data-bn-save>Save</button><button class="btn btn--xs btn--soft" data-bn-toggle>' + (b.active ? 'Hide' : 'Show') + '</button><button class="btn btn--xs btn--danger" data-bn-del>Delete</button></div></td></tr>';
       });
-      body.outerHTML = add + table(['Picture', 'Section', 'Title', 'Goes to', 'Order', 'Status', ''], rows, 'No banners yet.');
+      body.outerHTML = add + table(['Picture', 'Section', 'Title', 'Goes to', 'Order', 'Status', ''], rows, 'No banners yet.') +
+        '<div data-rc style="margin-top:18px"><p class="muted">Loading…</p></div>';
       bindBanners(box, r.data);
+      drawRecommended(box);
+    });
+  }
+
+  /* ---------------- recommended cards (Home's "Recommended for you") ---------------- */
+  function nextRecSort(data) { return data.length ? Math.max.apply(null, data.map(function (c) { return c.sort || 0; })) + 1 : 1; }
+  function allCatalogCards() {
+    return w.CC.Cards.all().concat(w.CC.Cards.partners()).sort(function (a, b) { return a.name.localeCompare(b.name); });
+  }
+  function drawRecommended(box) {
+    var holder = box.querySelector('[data-rc]');
+    sb().from('recommended_cards').select('*').order('sort', { ascending: true }).order('created_at', { ascending: false }).then(function (r) {
+      if (r.error) { holder.innerHTML = '<div class="note note--warn">' + esc(missing(r.error, 'supabase/21_recommended_cards.sql')) + '</div>'; return; }
+      var cards = allCatalogCards();
+      var rows = r.data.map(function (p, i) {
+        var card = cards.filter(function (c) { return c.id === p.id; })[0] || w.CC.Cards.byId(p.id);
+        var bank = card && w.CC.Cards.bank(card.bank);
+        return '<tr data-rc-row="' + esc(p.id) + '"><td>' + (i + 1) + '</td>' +
+          '<td>' + esc(card ? card.name : p.id) + '</td><td>' + esc(card ? (bank ? bank.name : card.bank) : 'Not in the catalog') + '</td>' +
+          '<td>' + (p.active ? '<span class="badge badge--ok">Showing</span>' : '<span class="badge badge--grey">Hidden</span>') + '</td>' +
+          '<td><div class="row" style="gap:6px; flex-wrap:nowrap">' +
+          '<button class="btn btn--xs btn--soft" data-rc-up' + (i === 0 ? ' disabled' : '') + '>Up</button>' +
+          '<button class="btn btn--xs btn--soft" data-rc-down' + (i === r.data.length - 1 ? ' disabled' : '') + '>Down</button>' +
+          '<button class="btn btn--xs btn--danger" data-rc-del>Remove</button></div></td></tr>';
+      });
+      holder.innerHTML = '<h3 class="h3" style="margin-bottom:6px">Recommended for you (Home)</h3>' +
+        '<p class="muted" style="margin-bottom:12px">Which cards show in Home\'s "Recommended for you" slideshow, and in what order. Leave this empty and Home picks for itself: the catalog\'s popular cards, best rating first.</p>' +
+        '<div class="panel" style="margin-bottom:18px"><div class="form-grid">' +
+        '<div class="field"><label for="rc-card">Add a card</label><select id="rc-card" style="height:36px">' +
+        cards.map(function (c) { var b = w.CC.Cards.bank(c.bank); return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' — ' + esc(b ? b.name : c.bank) + '</option>'; }).join('') +
+        '</select></div></div><p class="err" id="rc-err" style="color:var(--danger); font-size:.88rem; display:none"></p>' +
+        '<button class="btn btn--primary btn--sm" id="rc-add" style="margin-top:8px">Add card</button></div>' +
+        table(['#', 'Card', 'Bank', 'Status', ''], rows, 'None chosen. Showing the catalog\'s own pick for now.');
+      bindRecommended(box, r.data);
+    });
+  }
+  function bindRecommended(box, data) {
+    function again() { drawRecommended(box); }
+    box.querySelector('#rc-add').onclick = function () {
+      var b = this, err = box.querySelector('#rc-err'), id = box.querySelector('#rc-card').value;
+      err.style.display = 'none';
+      if (data.some(function (p) { return p.id === id; })) { err.textContent = 'That card is already on the list.'; err.style.display = 'block'; return; }
+      b.disabled = true;
+      sb().from('recommended_cards').insert({ id: id, sort: nextRecSort(data), active: true }).then(function (r) {
+        b.disabled = false;
+        if (r.error) { err.textContent = missing(r.error, 'supabase/21_recommended_cards.sql'); err.style.display = 'block'; return; }
+        UI.toast('Card added'); again();
+      });
+    };
+    box.querySelectorAll('[data-rc-row]').forEach(function (tr, i) {
+      var id = tr.dataset.rcRow;
+      function done(r, msg) { if (r.error) return UI.toast(r.error.message, 'error'); UI.toast(msg); again(); }
+      var up = tr.querySelector('[data-rc-up]'), down = tr.querySelector('[data-rc-down]');
+      if (up) up.onclick = function () {
+        var other = data[i - 1];
+        sb().from('recommended_cards').update({ sort: other.sort }).eq('id', id).then(function () {
+          sb().from('recommended_cards').update({ sort: data[i].sort }).eq('id', other.id).then(function (r) { done(r, 'Moved up'); });
+        });
+      };
+      if (down) down.onclick = function () {
+        var other = data[i + 1];
+        sb().from('recommended_cards').update({ sort: other.sort }).eq('id', id).then(function () {
+          sb().from('recommended_cards').update({ sort: data[i].sort }).eq('id', other.id).then(function (r) { done(r, 'Moved down'); });
+        });
+      };
+      tr.querySelector('[data-rc-del]').onclick = function () {
+        UI.confirm('Remove this card?', 'It disappears from the Recommended for you slideshow.', 'Remove', function () {
+          sb().from('recommended_cards').delete().eq('id', id).then(function (r) { done(r, 'Card removed'); });
+        }, true);
+      };
     });
   }
   function bindBanners(box, data) {

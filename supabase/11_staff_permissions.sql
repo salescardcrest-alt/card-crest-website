@@ -1,6 +1,7 @@
 -- Card Crest: staff permissions. The main admin chooses which admin sections a member may use.
 -- Run this once in the Supabase SQL Editor (after 02_data_tables.sql, 09_tracker_links.sql, 10_catalog_live.sql, and the app's
--- 11_cashback_claims.sql, 13_payouts_trust_leaderboard.sql, 14_home_banners.sql and 19_app_popup.sql). It is safe to run again.
+-- 11_cashback_claims.sql, 13_payouts_trust_leaderboard.sql, 14_home_banners.sql, 19_app_popup.sql and
+-- 21_recommended_cards.sql). It is safe to run again.
 --
 -- A member with a row in staff_permissions sees the Admin panel with ONLY the sections listed for them, and the database lets them
 -- change only the data of those sections. Main admins (profiles.role = 'admin') keep full access and are the only ones who can
@@ -83,6 +84,11 @@ create policy "banners: staff change by section" on storage.objects for update t
 drop policy if exists "banners: staff delete by section" on storage.objects;
 create policy "banners: staff delete by section" on storage.objects for delete to authenticated
   using (bucket_id = 'banners' and public.has_perm('banners'));
+
+-- recommended cards on Home: part of the Banners section
+drop policy if exists "recommended cards: staff by section" on public.recommended_cards;
+create policy "recommended cards: staff by section" on public.recommended_cards for all to authenticated
+  using (public.has_perm('banners')) with check (public.has_perm('banners'));
 
 -- the app-open pop-up: the row and its picture
 drop policy if exists "app_popup: staff by section" on public.app_popup;
