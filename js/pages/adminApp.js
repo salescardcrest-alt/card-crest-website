@@ -13,6 +13,8 @@
   var PAGES = [['coupons', 'All coupons'], ['offers', 'All stores'], ['apply-earn', 'Apply & Earn'], ['cards', 'Cards'], ['referrals', 'Refer & Earn'], ['earn', 'Share & Earn'],
     ['lounge', 'Lounge Access'], ['movies', 'Movie Offers'], ['compare', 'Compare cards'], ['leaderboard', 'Top savers'], ['rewards', 'Rewards']];
   var TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+  // Where a banner can show in the app (supabase/20_banner_sections.sql): the top slideshow, or the Flash deals row.
+  var SECTIONS = [['home', 'Home slideshow'], ['flash', 'Flash deals row']];
 
   function sb() { return w.CC.Auth && w.CC.Auth.client; }
   function who(id) { var u = S.find('users', id); return u ? u.name : String(id || '').slice(0, 8); }
@@ -32,7 +34,7 @@
 
   /* ---------------- banners ---------------- */
   AA.views.banners = function () {
-    return shell('banners', 'The slideshow at the top of Home in the app. Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. Use a wide picture, about 2.6:1 (for example 1600 × 620px). Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order.');
+    return shell('banners', 'The slideshow at the top of Home in the app, or a card in its "Flash deals & ending soon" row — pick which with "Section". Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. A slideshow picture is wide, about 2.6:1 (for example 1600 × 620px); a Flash deals card is about 4:3 (for example 780 × 590px). Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order within their section.');
   };
   function bannerUrl(b) { return w.CC_CONFIG.SUPABASE_URL + '/storage/v1/object/public/banners/' + b.image_path; }
   function linkValue(kind, val) {
@@ -55,34 +57,42 @@
     if (k === 'web' && !/^https?:\/\/[^\s]+$/i.test(v)) return { ok: false, error: 'The web address must start with https://' };
     return { ok: true, link: k === 'web' ? v : k + ':' + v };
   }
+  function sectionField(name, cur) {
+    return '<select ' + name + ' style="height:36px">' + SECTIONS.map(function (s) { return '<option value="' + s[0] + '"' + (s[0] === (cur || 'home') ? ' selected' : '') + '>' + s[1] + '</option>'; }).join('') + '</select>';
+  }
+  function nextSortFor(data, section) {
+    var inSection = data.filter(function (b) { return (b.section || 'home') === section; });
+    return inSection.length ? Math.max.apply(null, inSection.map(function (b) { return b.sort || 0; })) + 1 : 1;
+  }
   function drawBanners(box) {
     sb().from('home_banners').select('*').order('sort', { ascending: true }).order('created_at', { ascending: false }).then(function (r) {
       var body = box.querySelector('[data-aa-body]');
       if (r.error) { body.outerHTML = '<div class="note note--warn">' + esc(missing(r.error, 'supabase/14_home_banners.sql')) + '</div>'; return; }
-      var next = r.data.length ? Math.max.apply(null, r.data.map(function (b) { return b.sort || 0; })) + 1 : 1;
       var add = '<div class="panel" style="margin-bottom:18px"><h3 class="h3" style="margin-bottom:12px">Add a banner</h3><div class="form-grid">' +
+        '<div class="field"><label for="bn-section">Section</label>' + sectionField('id="bn-section"', 'home') + '</div>' +
         '<div class="field"><label for="bn-file">Picture</label><input id="bn-file" type="file" accept="image/jpeg,image/png,image/webp">' +
-        '<span class="muted small">Recommended size: 1600 × 620px (about 2.6:1), up to 3 MB.</span></div>' +
+        '<span class="muted small">Home slideshow: about 1600 × 620px (2.6:1). Flash deals row: about 780 × 590px (4:3). Up to 3 MB.</span></div>' +
         '<div class="field"><label for="bn-title">Title (optional)</label><input id="bn-title" maxlength="80"></div>' +
         '<div class="field"><label>Where it goes</label><div data-bn-new>' + linkField('') + '</div></div>' +
-        '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + next + '"></div></div>' +
+        '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + nextSortFor(r.data, 'home') + '"></div></div>' +
         '<p class="err" id="bn-err" style="color:var(--danger); font-size:.88rem; display:none"></p><button class="btn btn--primary btn--sm" id="bn-add" style="margin-top:8px">Add banner</button></div>';
       var rows = r.data.map(function (b) {
         return '<tr data-bn="' + esc(b.id) + '"><td><img src="' + esc(bannerUrl(b)) + '" alt="" style="width:120px; height:56px; object-fit:cover; border-radius:8px"></td>' +
+          '<td>' + sectionField('data-bn-section', b.section) + '</td>' +
           '<td><input data-bn-title value="' + esc(b.title) + '" maxlength="80" style="height:36px; min-width:130px"></td><td>' + linkField(b.link) + '</td>' +
           '<td><input data-bn-sort type="number" value="' + (b.sort || 0) + '" style="width:70px; height:36px"></td>' +
           '<td>' + (b.active ? '<span class="badge badge--ok">Showing</span>' : '<span class="badge badge--grey">Hidden</span>') + '</td>' +
           '<td><div class="row" style="gap:6px; flex-wrap:nowrap"><button class="btn btn--xs btn--primary" data-bn-save>Save</button><button class="btn btn--xs btn--soft" data-bn-toggle>' + (b.active ? 'Hide' : 'Show') + '</button><button class="btn btn--xs btn--danger" data-bn-del>Delete</button></div></td></tr>';
       });
-      body.outerHTML = add + table(['Picture', 'Title', 'Goes to', 'Order', 'Status', ''], rows, 'No banners yet.');
+      body.outerHTML = add + table(['Picture', 'Section', 'Title', 'Goes to', 'Order', 'Status', ''], rows, 'No banners yet.');
       bindBanners(box, r.data);
     });
   }
   function bindBanners(box, data) {
     function again() { box.innerHTML = intro(box) + '<p class="muted" data-aa-body>Loading…</p>'; drawBanners(box); }
     box.onchange = function (e) {
-      if (!e.target.matches('[data-bn-kind]')) return;
-      e.target.closest('[data-bn-link]').querySelector('[data-bn-val]').innerHTML = linkValue(e.target.value, '');
+      if (e.target.matches('[data-bn-kind]')) { e.target.closest('[data-bn-link]').querySelector('[data-bn-val]').innerHTML = linkValue(e.target.value, ''); return; }
+      if (e.target.matches('#bn-section')) box.querySelector('#bn-sort').value = nextSortFor(data, e.target.value);
     };
     box.querySelector('#bn-add').onclick = function () {
       var b = this, err = box.querySelector('#bn-err'), f = box.querySelector('#bn-file').files[0], lk = readLink(box.querySelector('[data-bn-new]'));
@@ -93,14 +103,15 @@
       if (f.size > 3145728) return bad('The picture must be 3 MB or smaller.');
       if (!lk.ok) return bad(lk.error);
       var id = 'bnr-' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16), path = id + '.' + TYPES[f.type];
+      var section = box.querySelector('#bn-section').value;
       b.disabled = true;
       sb().storage.from('banners').upload(path, f, { contentType: f.type, upsert: false }).then(function (u) {
         if (u.error) throw u.error;
-        return sb().from('home_banners').insert({ id: id, image_path: path, title: box.querySelector('#bn-title').value.trim(), link: lk.link, sort: Number(box.querySelector('#bn-sort').value) || 0, active: true });
+        return sb().from('home_banners').insert({ id: id, image_path: path, title: box.querySelector('#bn-title').value.trim(), link: lk.link, sort: Number(box.querySelector('#bn-sort').value) || 0, active: true, section: section });
       }).then(function (r) {
         if (r.error) throw r.error;
         UI.toast('Banner added'); again();
-      }).catch(function (e2) { b.disabled = false; bad(missing(e2, 'supabase/14_home_banners.sql')); });
+      }).catch(function (e2) { b.disabled = false; bad(missing(e2, 'supabase/20_banner_sections.sql')); });
     };
     box.querySelectorAll('[data-bn]').forEach(function (tr) {
       var id = tr.dataset.bn, row = data.filter(function (x) { return x.id === id; })[0];
@@ -108,7 +119,9 @@
       tr.querySelector('[data-bn-save]').onclick = function () {
         var lk = readLink(tr.querySelector('[data-bn-link]'));
         if (!lk.ok) return UI.toast(lk.error, 'error');
-        sb().from('home_banners').update({ title: tr.querySelector('[data-bn-title]').value.trim(), link: lk.link, sort: Number(tr.querySelector('[data-bn-sort]').value) || 0 }).eq('id', id).then(function (r) { done(r, 'Banner saved'); });
+        sb().from('home_banners').update({
+          title: tr.querySelector('[data-bn-title]').value.trim(), link: lk.link, sort: Number(tr.querySelector('[data-bn-sort]').value) || 0, section: tr.querySelector('[data-bn-section]').value
+        }).eq('id', id).then(function (r) { done(r, 'Banner saved'); });
       };
       tr.querySelector('[data-bn-toggle]').onclick = function () { sb().from('home_banners').update({ active: !row.active }).eq('id', id).then(function (r) { done(r, row.active ? 'Banner hidden' : 'Banner showing'); }); };
       tr.querySelector('[data-bn-del]').onclick = function () {

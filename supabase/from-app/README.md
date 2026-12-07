@@ -1,6 +1,6 @@
 # Mirrored from the Android app repo
 
-These four files are copied, read-only, from `card-crest-android/supabase/` so the
+These files are copied, read-only, from `card-crest-android/supabase/` so the
 RLS picture for the shared Supabase project is complete in this repo too.
 
 `11_staff_permissions.sql` in this repo writes staff-section policies against the
