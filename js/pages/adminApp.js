@@ -34,7 +34,7 @@
 
   /* ---------------- banners ---------------- */
   AA.views.banners = function () {
-    return shell('banners', 'The slideshow at the top of Home in the app, or a card in its "Flash deals & ending soon" row — pick which with "Section". Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. A slideshow picture is wide, about 2.6:1 (for example 1600 × 620px); a Flash deals card is about 4:3 (for example 780 × 590px). Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order within their section.');
+    return shell('banners', 'The slideshow at the top of Home in the app, or a card in its "Flash deals & ending soon" row — pick which with "Section". Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. A slideshow picture is wide, about 2.6:1 (for example 1600 × 620px); a Flash deals card is exactly 780 × 588px (a 65:49 ratio) so it isn\'t cropped. Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order within their section.');
   };
   function bannerUrl(b) { return w.CC_CONFIG.SUPABASE_URL + '/storage/v1/object/public/banners/' + b.image_path; }
   function linkValue(kind, val) {
@@ -71,13 +71,16 @@
       var add = '<div class="panel" style="margin-bottom:18px"><h3 class="h3" style="margin-bottom:12px">Add a banner</h3><div class="form-grid">' +
         '<div class="field"><label for="bn-section">Section</label>' + sectionField('id="bn-section"', 'home') + '</div>' +
         '<div class="field"><label for="bn-file">Picture</label><input id="bn-file" type="file" accept="image/jpeg,image/png,image/webp">' +
-        '<span class="muted small">Home slideshow: about 1600 × 620px (2.6:1). Flash deals row: about 780 × 590px (4:3). Up to 3 MB.</span></div>' +
+        '<span class="muted small">Home slideshow: about 1600 × 620px (2.6:1). Flash deals row: exactly 780 × 588px (65:49), so it isn\'t cropped. Up to 3 MB.</span></div>' +
         '<div class="field"><label for="bn-title">Title (optional)</label><input id="bn-title" maxlength="80"></div>' +
         '<div class="field"><label>Where it goes</label><div data-bn-new>' + linkField('') + '</div></div>' +
         '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + nextSortFor(r.data, 'home') + '"></div></div>' +
         '<p class="err" id="bn-err" style="color:var(--danger); font-size:.88rem; display:none"></p><button class="btn btn--primary btn--sm" id="bn-add" style="margin-top:8px">Add banner</button></div>';
       var rows = r.data.map(function (b) {
-        return '<tr data-bn="' + esc(b.id) + '"><td><img src="' + esc(bannerUrl(b)) + '" alt="" style="width:120px; height:56px; object-fit:cover; border-radius:8px"></td>' +
+        // The thumbnail is shaped like the slot this banner actually fills: the wide slideshow (2.6:1), or the
+        // Flash deals card (65:49) — so what staff see here matches what shows on Home.
+        var thumbH = b.section === 'flash' ? 90 : 46;
+        return '<tr data-bn="' + esc(b.id) + '"><td><img src="' + esc(bannerUrl(b)) + '" alt="" style="width:120px; height:' + thumbH + 'px; object-fit:cover; border-radius:8px"></td>' +
           '<td>' + sectionField('data-bn-section', b.section) + '</td>' +
           '<td><input data-bn-title value="' + esc(b.title) + '" maxlength="80" style="height:36px; min-width:130px"></td><td>' + linkField(b.link) + '</td>' +
           '<td><input data-bn-sort type="number" value="' + (b.sort || 0) + '" style="width:70px; height:36px"></td>' +
