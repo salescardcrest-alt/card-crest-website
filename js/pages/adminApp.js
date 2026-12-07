@@ -74,20 +74,27 @@
         '<span class="muted small">Home slideshow: about 1600 × 620px (2.6:1). Flash deals row: exactly 780 × 588px (65:49), so it isn\'t cropped. Up to 3 MB.</span></div>' +
         '<div class="field"><label for="bn-title">Title (optional)</label><input id="bn-title" maxlength="80"></div>' +
         '<div class="field"><label>Where it goes</label><div data-bn-new>' + linkField('') + '</div></div>' +
-        '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + nextSortFor(r.data, 'home') + '"></div></div>' +
+        '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + nextSortFor(r.data, 'home') + '"></div>' +
+        '</div><div id="bn-flash-extra" class="form-grid" style="margin-top:12px; display:none">' +
+        '<div class="field"><label for="bn-badge">Badge text, e.g. "5% cashback" (optional)</label><input id="bn-badge" maxlength="30"></div>' +
+        '<div class="field"><label for="bn-hours">Ends in — hours from now (optional)</label><input id="bn-hours" type="number" min="0"></div>' +
+        '</div>' +
         '<p class="err" id="bn-err" style="color:var(--danger); font-size:.88rem; display:none"></p><button class="btn btn--primary btn--sm" id="bn-add" style="margin-top:8px">Add banner</button></div>';
       var rows = r.data.map(function (b) {
         // The thumbnail is shaped like the slot this banner actually fills: the wide slideshow (2.6:1), or the
         // Flash deals card (65:49) — so what staff see here matches what shows on Home.
         var thumbH = b.section === 'flash' ? 90 : 46;
+        var endsNote = b.expires_at ? (new Date(b.expires_at) > new Date() ? 'ends ' + new Date(b.expires_at).toLocaleString() : 'ended') : 'no timer';
         return '<tr data-bn="' + esc(b.id) + '"><td><img src="' + esc(bannerUrl(b)) + '" alt="" style="width:120px; height:' + thumbH + 'px; object-fit:cover; border-radius:8px"></td>' +
           '<td>' + sectionField('data-bn-section', b.section) + '</td>' +
           '<td><input data-bn-title value="' + esc(b.title) + '" maxlength="80" style="height:36px; min-width:130px"></td><td>' + linkField(b.link) + '</td>' +
           '<td><input data-bn-sort type="number" value="' + (b.sort || 0) + '" style="width:70px; height:36px"></td>' +
+          '<td><input data-bn-badge value="' + esc(b.badge || '') + '" maxlength="30" placeholder="Flash badge" style="height:36px; min-width:110px"></td>' +
+          '<td><input data-bn-hours type="number" min="0" placeholder="Flash: hrs" style="width:90px; height:36px"><div class="muted small">' + esc(endsNote) + '</div></td>' +
           '<td>' + (b.active ? '<span class="badge badge--ok">Showing</span>' : '<span class="badge badge--grey">Hidden</span>') + '</td>' +
           '<td><div class="row" style="gap:6px; flex-wrap:nowrap"><button class="btn btn--xs btn--primary" data-bn-save>Save</button><button class="btn btn--xs btn--soft" data-bn-toggle>' + (b.active ? 'Hide' : 'Show') + '</button><button class="btn btn--xs btn--danger" data-bn-del>Delete</button></div></td></tr>';
       });
-      body.outerHTML = add + table(['Picture', 'Section', 'Title', 'Goes to', 'Order', 'Status', ''], rows, 'No banners yet.') +
+      body.outerHTML = add + table(['Picture', 'Section', 'Title', 'Goes to', 'Order', 'Badge', 'Ends in', 'Status', ''], rows, 'No banners yet.') +
         '<div data-rc style="margin-top:18px"><p class="muted">Loading…</p></div>';
       bindBanners(box, r.data);
       drawRecommended(box);
@@ -164,9 +171,11 @@
   }
   function bindBanners(box, data) {
     function again() { box.innerHTML = intro(box) + '<p class="muted" data-aa-body>Loading…</p>'; drawBanners(box); }
+    function syncFlashExtra() { box.querySelector('#bn-flash-extra').style.display = box.querySelector('#bn-section').value === 'flash' ? '' : 'none'; }
+    syncFlashExtra();
     box.onchange = function (e) {
       if (e.target.matches('[data-bn-kind]')) { e.target.closest('[data-bn-link]').querySelector('[data-bn-val]').innerHTML = linkValue(e.target.value, ''); return; }
-      if (e.target.matches('#bn-section')) box.querySelector('#bn-sort').value = nextSortFor(data, e.target.value);
+      if (e.target.matches('#bn-section')) { box.querySelector('#bn-sort').value = nextSortFor(data, e.target.value); syncFlashExtra(); }
     };
     box.querySelector('#bn-add').onclick = function () {
       var b = this, err = box.querySelector('#bn-err'), f = box.querySelector('#bn-file').files[0], lk = readLink(box.querySelector('[data-bn-new]'));
@@ -178,14 +187,20 @@
       if (!lk.ok) return bad(lk.error);
       var id = 'bnr-' + Math.random().toString(16).slice(2, 10) + Date.now().toString(16), path = id + '.' + TYPES[f.type];
       var section = box.querySelector('#bn-section').value;
+      var hours = Number(box.querySelector('#bn-hours').value) || 0;
+      var expiresAt = section === 'flash' && hours > 0 ? new Date(Date.now() + hours * 3600000).toISOString() : null;
+      var badgeTxt = section === 'flash' ? box.querySelector('#bn-badge').value.trim() : '';
       b.disabled = true;
       sb().storage.from('banners').upload(path, f, { contentType: f.type, upsert: false }).then(function (u) {
         if (u.error) throw u.error;
-        return sb().from('home_banners').insert({ id: id, image_path: path, title: box.querySelector('#bn-title').value.trim(), link: lk.link, sort: Number(box.querySelector('#bn-sort').value) || 0, active: true, section: section });
+        return sb().from('home_banners').insert({
+          id: id, image_path: path, title: box.querySelector('#bn-title').value.trim(), link: lk.link, sort: Number(box.querySelector('#bn-sort').value) || 0,
+          active: true, section: section, badge: badgeTxt, expires_at: expiresAt
+        });
       }).then(function (r) {
         if (r.error) throw r.error;
         UI.toast('Banner added'); again();
-      }).catch(function (e2) { b.disabled = false; bad(missing(e2, 'supabase/20_banner_sections.sql')); });
+      }).catch(function (e2) { b.disabled = false; bad(missing(e2, 'supabase/22_banner_flash_badge.sql')); });
     };
     box.querySelectorAll('[data-bn]').forEach(function (tr) {
       var id = tr.dataset.bn, row = data.filter(function (x) { return x.id === id; })[0];
@@ -193,9 +208,14 @@
       tr.querySelector('[data-bn-save]').onclick = function () {
         var lk = readLink(tr.querySelector('[data-bn-link]'));
         if (!lk.ok) return UI.toast(lk.error, 'error');
-        sb().from('home_banners').update({
-          title: tr.querySelector('[data-bn-title]').value.trim(), link: lk.link, sort: Number(tr.querySelector('[data-bn-sort]').value) || 0, section: tr.querySelector('[data-bn-section]').value
-        }).eq('id', id).then(function (r) { done(r, 'Banner saved'); });
+        var patch = {
+          title: tr.querySelector('[data-bn-title]').value.trim(), link: lk.link, sort: Number(tr.querySelector('[data-bn-sort]').value) || 0,
+          section: tr.querySelector('[data-bn-section]').value, badge: tr.querySelector('[data-bn-badge]').value.trim()
+        };
+        // Leaving "Ends in" blank keeps whatever countdown (or lack of one) the banner already has; a number resets it.
+        var hours = Number(tr.querySelector('[data-bn-hours]').value) || 0;
+        if (hours > 0) patch.expires_at = new Date(Date.now() + hours * 3600000).toISOString();
+        sb().from('home_banners').update(patch).eq('id', id).then(function (r) { done(r, 'Banner saved'); });
       };
       tr.querySelector('[data-bn-toggle]').onclick = function () { sb().from('home_banners').update({ active: !row.active }).eq('id', id).then(function (r) { done(r, row.active ? 'Banner hidden' : 'Banner showing'); }); };
       tr.querySelector('[data-bn-del]').onclick = function () {
