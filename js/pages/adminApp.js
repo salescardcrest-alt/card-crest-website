@@ -32,7 +32,7 @@
 
   /* ---------------- banners ---------------- */
   AA.views.banners = function () {
-    return shell('banners', 'The slideshow at the top of Home in the app. Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order.');
+    return shell('banners', 'The slideshow at the top of Home in the app. Each banner is a picture and where tapping it goes: a store, a page of the app or a web address. Use a wide picture, about 2.6:1 (for example 1600 × 620px). Pictures up to 3 MB (JPG, PNG or WebP). The app shows them in this order.');
   };
   function bannerUrl(b) { return w.CC_CONFIG.SUPABASE_URL + '/storage/v1/object/public/banners/' + b.image_path; }
   function linkValue(kind, val) {
@@ -61,7 +61,8 @@
       if (r.error) { body.outerHTML = '<div class="note note--warn">' + esc(missing(r.error, 'supabase/14_home_banners.sql')) + '</div>'; return; }
       var next = r.data.length ? Math.max.apply(null, r.data.map(function (b) { return b.sort || 0; })) + 1 : 1;
       var add = '<div class="panel" style="margin-bottom:18px"><h3 class="h3" style="margin-bottom:12px">Add a banner</h3><div class="form-grid">' +
-        '<div class="field"><label for="bn-file">Picture</label><input id="bn-file" type="file" accept="image/jpeg,image/png,image/webp"></div>' +
+        '<div class="field"><label for="bn-file">Picture</label><input id="bn-file" type="file" accept="image/jpeg,image/png,image/webp">' +
+        '<span class="muted small">Recommended size: 1600 × 620px (about 2.6:1), up to 3 MB.</span></div>' +
         '<div class="field"><label for="bn-title">Title (optional)</label><input id="bn-title" maxlength="80"></div>' +
         '<div class="field"><label>Where it goes</label><div data-bn-new>' + linkField('') + '</div></div>' +
         '<div class="field"><label for="bn-sort">Order (lower shows first)</label><input id="bn-sort" type="number" value="' + next + '"></div></div>' +
