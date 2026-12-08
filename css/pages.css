@@ -152,9 +152,9 @@
 /* auth */
 .auth-wrap{position:relative; max-width:520px; margin:72px auto; padding-inline:24px; isolation:isolate}
 .auth-wrap::before{
-  content:""; position:absolute; inset:-60px -10% -40px; z-index:-1; border-radius:40px;
+  content:""; position:absolute; inset:0 -10% -40px; z-index:-1; border-radius:40px; overflow:hidden;
   background:
-    radial-gradient(420px 280px at 18% 8%, var(--mint) 0%, transparent 70%),
+    radial-gradient(420px 280px at 18% 0%, var(--mint) 0%, transparent 70%),
     radial-gradient(360px 260px at 88% 92%, var(--leaf-soft) 0%, transparent 72%);
   opacity:.9;
 }
