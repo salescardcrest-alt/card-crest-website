@@ -17,6 +17,9 @@
 
   function parse() {
     var raw = location.hash.slice(1) || '/';
+    var hi = raw.indexOf('#');
+    var anchor = hi > -1 ? raw.slice(hi + 1) : '';
+    if (hi > -1) raw = raw.slice(0, hi);
     var qi = raw.indexOf('?');
     var path = qi > -1 ? raw.slice(0, qi) : raw;
     var query = {};
@@ -28,7 +31,7 @@
       });
     }
     if (path.length > 1 && path.slice(-1) === '/') path = path.slice(0, -1);
-    return { path: path, query: query };
+    return { path: path, query: query, anchor: anchor };
   }
 
   var lastPath = null;
@@ -75,10 +78,13 @@
     w.CC.UI.reveal(root);
     markActive(loc.path);
 
-    if (loc.path !== lastPath) {
+    if (loc.anchor) {
+      var target = d.getElementById(loc.anchor);
+      if (target) target.scrollIntoView({ block: 'start' });
+    } else if (loc.path !== lastPath) {
       w.scrollTo({ top: 0, behavior: 'instant' in w ? 'instant' : 'auto' });
-      lastPath = loc.path;
     }
+    lastPath = loc.path;
     root.focus({ preventScroll: true });
     w.dispatchEvent(new CustomEvent('cc:routed', { detail: loc }));
   }

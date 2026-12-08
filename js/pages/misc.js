@@ -41,7 +41,8 @@
         }).join('') + '</div>' +
 
         '<div class="panel" id="contact"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
-        '<p class="muted small" style="margin-bottom:22px">Tell us what happened and we will pick it up. If it is about a specific transaction, include the reference from your transactions page.</p>' +
+        '<p class="muted small" style="margin-bottom:8px">Tell us what happened and we will pick it up. If it is about a specific transaction, include the reference from your transactions page.</p>' +
+        '<p class="muted small" style="margin-bottom:22px">Prefer email? Write to us at <a href="mailto:admin@cardcrest.in">admin@cardcrest.in</a>.</p>' +
         '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
         '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
         '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
