@@ -35,13 +35,14 @@
     return {
       title: 'Sign in | Card Crest',
       desc: 'Sign in to your Card Crest account.',
-      html: '<div class="auth-wrap"><div class="auth-card">' +
-        '<h1 class="h1">Welcome back</h1><p class="muted" style="margin-bottom:24px">Sign in to see your cashback, rewards and applications. Card Crest staff sign in here too and go straight to the admin panel.</p>' +
+      html: '<div class="auth-wrap"><a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<span class="brand__word">Card<em>Crest</em></span></a><div class="auth-card">' +
+        '<h1 class="h1">Welcome back</h1><p class="muted" style="margin-bottom:24px">Track your cashback, rewards and more.</p>' +
         '<form id="loginForm" novalidate>' +
         '<div class="field" style="margin-bottom:16px"><label for="l-email">Email address</label>' +
         '<input id="l-email" type="email" autocomplete="email" placeholder="you@example.com"><span class="err">Enter the email you signed up with.</span></div>' +
         '<div class="field" style="margin-bottom:14px"><label for="l-pw">Password</label>' +
-        '<div class="pw-wrap"><input id="l-pw" type="password" autocomplete="current-password" placeholder="Your password">' +
+        '<div class="pw-wrap"><input id="l-pw" type="password" autocomplete="current-password" placeholder="Enter password">' +
         '</div><span class="err">Enter your password.</span></div>' +
         '<div class="spread" style="margin-bottom:22px">' +
         '<label class="check"><input type="checkbox" id="l-remember" checked> Keep me signed in</label>' +
@@ -108,7 +109,8 @@
     return {
       title: 'Create your account | Card Crest',
       desc: 'Create a free Card Crest account to track cashback and rewards.',
-      html: '<div class="auth-wrap"><div class="auth-card">' +
+      html: '<div class="auth-wrap"><a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<span class="brand__word">Card<em>Crest</em></span></a><div class="auth-card">' +
         '<h1 class="h1">Create your account</h1><p class="muted" style="margin-bottom:24px">Free, and it takes about a minute.</p>' +
         '<form id="signupForm" novalidate>' +
         '<div class="field" style="margin-bottom:14px"><label for="s-name">Full name</label><input id="s-name" data-name type="text" autocomplete="name"><span class="err">Tell us what to call you.</span></div>' +
