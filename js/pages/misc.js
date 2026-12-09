@@ -33,15 +33,38 @@
             '<p class="muted small">' + t[1] + '</p></a>';
         }).join('') + '</div>' +
 
-        '<h2 class="h2" style="margin-bottom:14px">Frequently asked</h2>' +
+        '<div class="panel" id="contact"><h2 class="h2" style="margin-bottom:8px">Contact us</h2>' +
+        '<p class="muted small" style="margin-bottom:20px">We usually reply within one working day.</p>' +
+        '<p style="margin-bottom:22px; line-height:1.9">' +
+        '<strong>Email:</strong> <a href="mailto:support@cardcrest.in" style="color:var(--crest)">support@cardcrest.in</a> (account help)<br>' +
+        '<strong>Email:</strong> <a href="mailto:info@cardcrest.in" style="color:var(--crest)">info@cardcrest.in</a> (general enquiries)<br>' +
+        '<strong>Phone:</strong> <a href="tel:+919135469842" style="color:var(--crest)">+91 91354 69842</a>' +
+        '</p>' +
+        '<h3 class="h3" style="margin-bottom:10px">What to write about</h3>' +
+        '<ul class="muted small" style="margin:0 0 28px 18px; line-height:1.8">' +
+        '<li><strong>Cashback or rewards.</strong> Include the transaction reference from your transactions page so we can look it up quickly.</li>' +
+        '<li><strong>Your account.</strong> Login, profile or card application questions.</li>' +
+        '<li><strong>Partnerships.</strong> Banks, merchants or affiliate enquiries — write to <a href="mailto:business@cardcrest.in" style="color:var(--crest)">business@cardcrest.in</a> instead.</li>' +
+        '</ul>' +
+        '<h3 class="h3" style="margin-bottom:8px">Or raise a ticket</h3>' +
+        '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
+        '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
+        '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
+        '</div>' +
+        '<div class="field" style="margin-bottom:16px"><label for="t-cat">What is it about?</label><select id="t-cat">' +
+        SP.categories.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+        '<div class="field" style="margin-bottom:16px"><label for="t-msg">What happened?</label>' +
+        '<textarea id="t-msg" placeholder="The more specific you are, the faster we can sort it out."></textarea><span class="err">Describe the problem so we can help.</span></div>' +
+        '<div class="field" style="margin-bottom:20px"><label for="t-file">Attachment (optional)</label><input id="t-file" type="file">' +
+        '<span class="hint">A screenshot of the order confirmation usually settles a cashback query fastest.</span></div>' +
+        '<button class="btn btn--primary" type="submit">Send ticket</button></form></div>' +
+
+        '<h2 class="h2" style="margin:38px 0 14px">Frequently asked</h2>' +
         '<div id="faqList" style="margin-bottom:30px">' + DATA.faqs.map(function (f) {
           return '<div class="accordion" data-faq="' + UI.esc((f[0] + ' ' + f[1]).toLowerCase()) + '">' +
             '<button class="accordion__q">' + f[0] + '</button>' +
             '<div class="accordion__a">' + UI.esc(f[1]) + '</div></div>';
         }).join('') + '</div>' +
-
-        '<div class="note" style="margin-bottom:16px">Prefer email? Write to us at <a href="mailto:support@cardcrest.in" style="font-weight:700; color:var(--crest)">support@cardcrest.in</a> for help with your account, or <a href="mailto:info@cardcrest.in" style="font-weight:700; color:var(--crest)">info@cardcrest.in</a> for general enquiries.</div>' +
-        '<p class="muted small">Still stuck? <a href="#/contact" style="color:var(--crest); font-weight:600">Raise a ticket on our Contact us page</a>.</p>' +
         '</div>',
       mount: function (root) {
         root.querySelector('#faqSearch').addEventListener('input', UI.debounce(function (e) {
@@ -58,40 +81,11 @@
             var p = d.createElement('p');
             p.className = 'muted js-none';
             p.style.padding = '20px 0';
-            p.textContent = 'Nothing matches that. Try a different word, or raise a ticket on our Contact us page.';
+            p.textContent = 'Nothing matches that. Try a different word, or raise a ticket below.';
             list.appendChild(p);
           } else if (any && none) none.remove();
         }, 200));
-      }
-    };
-  };
 
-  /* ---------------- /contact ---------------- */
-  w.CC.Pages.contact = function () {
-    var u = Auth.current();
-    return {
-      title: 'Contact us | Card Crest',
-      desc: 'Get in touch with Card Crest by email or by raising a support ticket.',
-      html: '<div class="wrap section--tight" style="max-width:720px">' +
-        '<div class="section__head"><h1 class="h1">Contact <em>us</em></h1>' +
-        '<p class="lede">Tell us what happened and we will pick it up. If it is about a specific transaction, include the reference from your transactions page.</p></div>' +
-
-        '<div class="note" style="margin-bottom:26px">Prefer email? Write to us at <a href="mailto:support@cardcrest.in" style="font-weight:700; color:var(--crest)">support@cardcrest.in</a> for help with your account, or <a href="mailto:info@cardcrest.in" style="font-weight:700; color:var(--crest)">info@cardcrest.in</a> for general enquiries.</div>' +
-
-        '<div class="panel" id="contact"><h2 class="h2" style="margin-bottom:16px">Raise a ticket</h2>' +
-        '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
-        '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
-        '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
-        '</div>' +
-        '<div class="field" style="margin-bottom:16px"><label for="t-cat">What is it about?</label><select id="t-cat">' +
-        SP.categories.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field" style="margin-bottom:16px"><label for="t-msg">What happened?</label>' +
-        '<textarea id="t-msg" placeholder="The more specific you are, the faster we can sort it out."></textarea><span class="err">Describe the problem so we can help.</span></div>' +
-        '<div class="field" style="margin-bottom:20px"><label for="t-file">Attachment (optional)</label><input id="t-file" type="file">' +
-        '<span class="hint">A screenshot of the order confirmation usually settles a cashback query fastest.</span></div>' +
-        '<button class="btn btn--primary" type="submit">Send ticket</button></form></div>' +
-        '</div>',
-      mount: function (root) {
         root.querySelector('#ticketForm').addEventListener('submit', function (e) {
           e.preventDefault();
           var name = root.querySelector('#t-name'), email = root.querySelector('#t-email'), msg = root.querySelector('#t-msg');
@@ -115,7 +109,7 @@
             body: '<p class="muted">We have logged your ticket and will reply to ' + UI.esc(email.value.trim()) + ' within one working day.</p>' +
               '<div class="copy-box" style="margin-top:18px"><code>' + t.id + '</code>' +
               '<button class="btn btn--sm btn--soft" data-c="' + t.id + '">Copy reference</button></div>' +
-              '<p class="small muted" style="margin-top:14px">Demo mode — no email is actually sent.</p>',
+              (Auth.remote ? '' : '<p class="small muted" style="margin-top:14px">Demo mode — no email is actually sent.</p>'),
             foot: '<button class="btn btn--primary" data-x>Done</button>',
             onMount: function (m) {
               m.querySelector('[data-c]').onclick = function () {

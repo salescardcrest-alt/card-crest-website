@@ -125,7 +125,6 @@
       on('/signup', P.signup);
       on('/confirmed', P.confirmed);
       on('/help', P.help);
-      on('/contact', P.contact);
       on('/how-it-works', P.howItWorks);
       on('/legal/:doc', P.legal);
       on('/admin', P.admin);
