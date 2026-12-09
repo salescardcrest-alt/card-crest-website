@@ -33,20 +33,8 @@
             '<p class="muted small">' + t[1] + '</p></a>';
         }).join('') + '</div>' +
 
-        '<div class="panel" id="contact"><h2 class="h2" style="margin-bottom:8px">Contact us</h2>' +
-        '<p class="muted small" style="margin-bottom:20px">We usually reply within one working day.</p>' +
-        '<p style="margin-bottom:22px; line-height:1.9">' +
-        '<strong>Email:</strong> <a href="mailto:support@cardcrest.in" style="color:var(--crest)">support@cardcrest.in</a> (account help)<br>' +
-        '<strong>Email:</strong> <a href="mailto:info@cardcrest.in" style="color:var(--crest)">info@cardcrest.in</a> (general enquiries)<br>' +
-        '<strong>Phone:</strong> <a href="tel:+919135469842" style="color:var(--crest)">+91 91354 69842</a>' +
-        '</p>' +
-        '<h3 class="h3" style="margin-bottom:10px">What to write about</h3>' +
-        '<ul class="muted small" style="margin:0 0 28px 18px; line-height:1.8">' +
-        '<li><strong>Cashback or rewards.</strong> Include the transaction reference from your transactions page so we can look it up quickly.</li>' +
-        '<li><strong>Your account.</strong> Login, profile or card application questions.</li>' +
-        '<li><strong>Partnerships.</strong> Banks, merchants or affiliate enquiries — write to <a href="mailto:business@cardcrest.in" style="color:var(--crest)">business@cardcrest.in</a> instead.</li>' +
-        '</ul>' +
-        '<h3 class="h3" style="margin-bottom:8px">Or raise a ticket</h3>' +
+        '<div class="panel" id="ticket"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
+        '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
         '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
         '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
         '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
@@ -121,6 +109,33 @@
           root.querySelector('#ticketForm').reset();
         });
       }
+    };
+  };
+
+  /* ---------------- /contact ---------------- */
+  w.CC.Pages.contact = function () {
+    return {
+      title: 'Contact us | Card Crest',
+      desc: 'Email, phone and office details for Card Crest.',
+      html: '<div class="wrap section--tight" style="max-width:720px">' +
+        '<div class="section__head"><h1 class="h1">Contact <em>us</em></h1>' +
+        '<p class="lede">We usually reply within one working day.</p></div>' +
+
+        '<p style="margin-bottom:28px; line-height:2; font-size:1.05rem">' +
+        '<strong>Email:</strong> <a href="mailto:support@cardcrest.in" style="color:var(--crest)">support@cardcrest.in</a> (account help)<br>' +
+        '<strong>Email:</strong> <a href="mailto:info@cardcrest.in" style="color:var(--crest)">info@cardcrest.in</a> (general enquiries)<br>' +
+        '<strong>Phone:</strong> <a href="tel:+919135469842" style="color:var(--crest)">+91 91354 69842</a>' +
+        '</p>' +
+
+        '<h3 class="h3" style="margin-bottom:10px">What to write about</h3>' +
+        '<ul class="muted" style="margin:0 0 32px 18px; line-height:1.9">' +
+        '<li><strong>Cashback or rewards.</strong> Include the transaction reference from your transactions page so we can look it up quickly.</li>' +
+        '<li><strong>Your account.</strong> Login, profile or card application questions.</li>' +
+        '<li><strong>Partnerships.</strong> Banks, merchants or affiliate enquiries — write to <a href="mailto:business@cardcrest.in" style="color:var(--crest)">business@cardcrest.in</a> instead.</li>' +
+        '</ul>' +
+
+        '<p class="note">Want a tracked reply with a reference number? <a href="#/help#ticket" style="color:var(--crest)">Raise a ticket</a> on the Help centre instead.</p>' +
+        '</div>'
     };
   };
 
