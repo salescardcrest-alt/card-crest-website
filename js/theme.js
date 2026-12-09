@@ -9,7 +9,7 @@
   function apply(mode) {
     d.documentElement.setAttribute('data-theme', mode);
     var m = d.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', mode === 'dark' ? '#0b1410' : '#0E5C3C');
+    if (m) m.setAttribute('content', mode === 'dark' ? '#0b1410' : '#ffffff');
     [].forEach.call(d.querySelectorAll('[data-theme-toggle]'), function (b) {
       b.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
       b.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
