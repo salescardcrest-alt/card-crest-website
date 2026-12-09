@@ -42,7 +42,7 @@
 
         '<div class="panel" id="contact"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
         '<p class="muted small" style="margin-bottom:8px">Tell us what happened and we will pick it up. If it is about a specific transaction, include the reference from your transactions page.</p>' +
-        '<p class="muted small" style="margin-bottom:22px">Prefer email? Write to us at <a href="mailto:admin@cardcrest.in">admin@cardcrest.in</a>.</p>' +
+        '<p class="muted small" style="margin-bottom:22px">Prefer email? Write to us at <a href="mailto:support@cardcrest.in">support@cardcrest.in</a>.</p>' +
         '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
         '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
         '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
@@ -180,8 +180,8 @@
       ['Gift card vouchers', 'A gift card\'s code and PIN are encrypted before they are stored, and are only ever decrypted for you, the buyer, when you open your own order. No one else, including anyone with database access, can read them in the clear.'],
       ['How we protect it', 'Connections use HTTPS throughout. Sign-in and passwords are handled by a secure authentication service. We never ask for or store your card number, CVV, PIN or OTP, and we do not sell personal data.'],
       ['How long we keep it', 'We keep your account data for as long as your account is open. Payout and KYC records are kept for as long as the law requires for tax and audit purposes. The rest is deleted once you close your account.'],
-      ['Your choices', 'You can edit your profile details at any time from Profile settings. You can ask us to delete your account and the personal data linked to it by writing to admin@cardcrest.in, or using Delete account in the app or website\'s Profile settings.'],
-      ['Questions or complaints', 'Write to admin@cardcrest.in with any privacy question or complaint, and we aim to respond within 30 days.']
+      ['Your choices', 'You can edit your profile details at any time from Profile settings. You can ask us to delete your account and the personal data linked to it by writing to support@cardcrest.in, or using Delete account in the app or website\'s Profile settings.'],
+      ['Questions or complaints', 'Write to support@cardcrest.in with any privacy question or complaint, and we aim to respond within 30 days.']
     ]],
     terms: ['Terms of use', [
       ['What Card Crest is', 'A discovery, comparison and rewards platform. Card Crest is not a bank, a lender, a broker or a financial adviser, and does not issue any credit card or hold your money.'],
@@ -189,7 +189,7 @@
       ['Cashback', 'Cashback is earned only on purchases we successfully track, and only when the merchant confirms them. Returns, cancellations, part refunds, use of other coupon sites and blocked tracking can all reduce or remove it.'],
       ['Rewards and redemption', 'Confirmed rewards can be redeemed above the stated minimum. We may reverse rewards credited in error or arising from fraudulent or abusive activity.'],
       ['Your account', 'Keep your login details to yourself. You are responsible for activity on your account. We may suspend an account we reasonably believe is being used fraudulently.'],
-      ['Account deletion', 'You can delete your account at any time from Profile settings, or by writing to admin@cardcrest.in. Deletion is final. If you have an open Share & Earn request, a payout being processed, or an unredeemed reward balance, settle it first so nothing of value is lost.'],
+      ['Account deletion', 'You can delete your account at any time from Profile settings, or by writing to support@cardcrest.in. Deletion is final. If you have an open Share & Earn request, a payout being processed, or an unredeemed reward balance, settle it first so nothing of value is lost.'],
       ['Changes to these terms', 'We may update these terms as Card Crest changes. Continuing to use Card Crest after an update means you accept the revised terms.']
     ]],
     disclaimer: ['Disclaimer', [
@@ -219,7 +219,7 @@
         doc[1].map(function (s) {
           return '<h2>' + s[0] + '</h2><p>' + UI.esc(s[1]) + '</p>';
         }).join('') +
-        '<div class="note" style="margin-top:30px">Questions about any of this? Write to admin@cardcrest.in or <a href="#/help">raise a ticket</a>.</div>' +
+        '<div class="note" style="margin-top:30px">Questions about any of this? Write to support@cardcrest.in or <a href="#/help">raise a ticket</a>.</div>' +
         '</div></div>'
     };
   };

@@ -150,7 +150,7 @@
 .notif__ts{font-size:.74rem; color:var(--muted); margin-left:auto; white-space:nowrap}
 
 /* auth */
-.auth-wrap{position:relative; max-width:520px; margin:72px auto; padding-inline:24px; isolation:isolate}
+.auth-wrap{position:relative; max-width:520px; margin:104px auto 72px; padding-inline:24px; isolation:isolate}
 .auth-wrap::before{
   content:""; position:absolute; inset:0 -10% -40px; z-index:-1; border-radius:40px; overflow:hidden;
   background:

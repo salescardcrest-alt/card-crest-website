@@ -203,6 +203,9 @@ ul{margin:0; padding:0; list-style:none}
 .ftr__office{display:grid; grid-template-columns:1fr 1.2fr; gap:24px; align-items:center; padding-top:28px; padding-bottom:28px; border-top:1px solid var(--line)}
 .ftr__office-text h4{font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink); margin-bottom:10px}
 .ftr__office-text p{font-size:.9rem; color:var(--muted); line-height:1.5}
+.ftr__office-contact{margin-top:10px}
+.ftr__office-contact a{color:var(--ink-2); font-weight:600}
+.ftr__office-contact a:hover{color:var(--crest)}
 .ftr__office-link{display:inline-block; margin-top:10px; font-size:.86rem; font-weight:600; color:var(--crest)}
 .ftr__office-link:hover{text-decoration:underline}
 .ftr__office-map{width:100%; height:170px; border:0; border-radius:14px}
