@@ -35,8 +35,9 @@
     return {
       title: 'Sign in | Card Crest',
       desc: 'Sign in to your Card Crest account.',
-      html: '<div class="auth-wrap"><a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
-        '<span class="brand__word">Card<em>Crest</em></span></a><div class="auth-card">' +
+      html: '<div class="auth-wrap"><div class="auth-card">' +
+        '<a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<span class="brand__word">Card<em>Crest</em></span></a>' +
         '<h1 class="h1">Welcome back</h1><p class="muted" style="margin-bottom:24px">Track your cashback, rewards and more.</p>' +
         '<form id="loginForm" novalidate>' +
         '<div class="field" style="margin-bottom:16px"><label for="l-email">Email address</label>' +
@@ -109,8 +110,9 @@
     return {
       title: 'Create your account | Card Crest',
       desc: 'Create a free Card Crest account to track cashback and rewards.',
-      html: '<div class="auth-wrap"><a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
-        '<span class="brand__word">Card<em>Crest</em></span></a><div class="auth-card">' +
+      html: '<div class="auth-wrap"><div class="auth-card">' +
+        '<a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<span class="brand__word">Card<em>Crest</em></span></a>' +
         '<h1 class="h1">Create your account</h1><p class="muted" style="margin-bottom:24px">Free, and it takes about a minute.</p>' +
         '<form id="signupForm" novalidate>' +
         '<div class="field" style="margin-bottom:14px"><label for="s-name">Full name</label><input id="s-name" data-name type="text" autocomplete="name"><span class="err">Tell us what to call you.</span></div>' +
