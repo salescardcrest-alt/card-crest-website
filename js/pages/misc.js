@@ -35,18 +35,24 @@
 
         '<div class="grid g-2" style="align-items:start">' +
         '<div class="panel" id="ticket"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
-        '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
-        '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
-        '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u ? u.name : '') + '"><span class="err">Tell us who you are.</span></div>' +
-        '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u ? u.email : '') + '"><span class="err">We need somewhere to reply.</span></div>' +
-        '</div>' +
-        '<div class="field" style="margin-bottom:16px"><label for="t-cat">What is it about?</label><select id="t-cat">' +
-        SP.categories.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
-        '<div class="field" style="margin-bottom:16px"><label for="t-msg">What happened?</label>' +
-        '<textarea id="t-msg" placeholder="The more specific you are, the faster we can sort it out."></textarea><span class="err">Describe the problem so we can help.</span></div>' +
-        '<div class="field" style="margin-bottom:20px"><label for="t-file">Attachment (optional)</label><input id="t-file" type="file">' +
-        '<span class="hint">A screenshot of the order confirmation usually settles a cashback query fastest.</span></div>' +
-        '<button class="btn btn--primary" type="submit">Send ticket</button></form></div>' +
+        (u ?
+          '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
+          '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
+          '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u.name) + '"><span class="err">Tell us who you are.</span></div>' +
+          '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u.email) + '"><span class="err">We need somewhere to reply.</span></div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:16px"><label for="t-cat">What is it about?</label><select id="t-cat">' +
+          SP.categories.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></div>' +
+          '<div class="field" style="margin-bottom:16px"><label for="t-msg">What happened?</label>' +
+          '<textarea id="t-msg" placeholder="The more specific you are, the faster we can sort it out."></textarea><span class="err">Describe the problem so we can help.</span></div>' +
+          '<div class="field" style="margin-bottom:20px"><label for="t-file">Attachment (optional)</label><input id="t-file" type="file">' +
+          '<span class="hint">A screenshot of the order confirmation usually settles a cashback query fastest.</span></div>' +
+          '<button class="btn btn--primary" type="submit">Send ticket</button></form>'
+          :
+          '<p class="muted small" style="margin-bottom:20px">Sign in so we know where to send our reply and can show you the ticket’s status afterwards.</p>' +
+          '<a class="btn btn--primary" href="#/login?next=' + encodeURIComponent('/help#ticket') + '">Sign in to raise a ticket</a>' +
+          '<p class="muted small" style="margin-top:14px">New here? <a href="#/signup?next=' + encodeURIComponent('/help#ticket') + '" style="color:var(--crest)">Create a free account</a>, or <a href="#/contact" style="color:var(--crest)">contact us</a> by email or phone instead.</p>'
+        ) + '</div>' +
 
         '<div><h2 class="h2" style="margin-bottom:14px">Frequently asked</h2>' +
         '<div id="faqList">' + DATA.faqs.map(function (f) {
@@ -76,7 +82,8 @@
           } else if (any && none) none.remove();
         }, 200));
 
-        root.querySelector('#ticketForm').addEventListener('submit', function (e) {
+        var ticketForm = root.querySelector('#ticketForm');
+        if (ticketForm) ticketForm.addEventListener('submit', function (e) {
           e.preventDefault();
           var name = root.querySelector('#t-name'), email = root.querySelector('#t-email'), msg = root.querySelector('#t-msg');
           var checks = [
@@ -91,7 +98,7 @@
           });
           if (bad) return;
           var t = SP.create({
-            userId: u ? u.id : null, name: UI.titleCase(name.value).trim(), email: email.value.trim(),
+            userId: u.id, name: UI.titleCase(name.value).trim(), email: email.value.trim(),
             category: root.querySelector('#t-cat').value, message: msg.value.trim()
           });
           UI.modal({
@@ -108,7 +115,7 @@
               };
             }
           });
-          root.querySelector('#ticketForm').reset();
+          ticketForm.reset();
         });
       }
     };

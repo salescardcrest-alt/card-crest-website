@@ -51,7 +51,7 @@
         '</form>' +
         (Auth.remote ? '' : '<div class="note" style="margin-top:22px"><strong>Demo accounts</strong><br>' +
         'User: demo@cardcrest.in / demo1234<br>Admin: admin@cardcrest.in / admin1234</div>') +
-        '<p class="auth-alt">New to Card Crest? <a href="#/signup" style="color:var(--crest); font-weight:600">Create an account</a></p>' +
+        '<p class="auth-alt">New to Card Crest? <a href="#/signup' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Create an account</a></p>' +
         '</div></div>',
       mount: function (root) {
         root.querySelector('[data-forgot]').onclick = function () {
@@ -104,7 +104,7 @@
   };
 
   /* ---------------- /signup ---------------- */
-  w.CC.Pages.signup = function () {
+  w.CC.Pages.signup = function (params, query) {
     if (Auth.current()) { w.CC.Router.go('#/dashboard'); return false; }
     return {
       title: 'Create your account | Card Crest',
@@ -124,7 +124,7 @@
         '<label class="check" style="margin-bottom:20px"><input type="checkbox" id="s-terms"> I agree to the <a href="#/legal/terms" style="color:var(--crest)">terms</a> and <a href="#/legal/privacy" style="color:var(--crest)">privacy policy</a>.</label>' +
         '<button class="btn btn--primary btn--block" type="submit">Create account</button>' +
         '</form>' +
-        '<p class="auth-alt">Already have an account? <a href="#/login" style="color:var(--crest); font-weight:600">Sign in</a></p>' +
+        '<p class="auth-alt">Already have an account? <a href="#/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Sign in</a></p>' +
         '</div></div>',
       mount: function (root) {
         UI.pwBind(root.querySelector('#s-pw'), root);
@@ -171,11 +171,11 @@
             btn.textContent = 'Account created';
             if (res.confirmEmail) {
               UI.toast('Check your inbox to confirm your email, then sign in');
-              return leave(root, function () { w.CC.Router.go('#/login'); });
+              return leave(root, function () { w.CC.Router.go('#/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '')); });
             }
             UI.toast('Welcome to Card Crest');
             w.CC.App.paintAuth();
-            leave(root, function () { w.CC.Router.go('#/eligibility'); });
+            leave(root, function () { w.CC.Router.go(query.next ? '#' + query.next : '#/eligibility'); });
           });
         });
       }
