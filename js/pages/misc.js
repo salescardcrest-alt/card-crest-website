@@ -33,7 +33,7 @@
             '<p class="muted small">' + t[1] + '</p></a>';
         }).join('') + '</div>' +
 
-        '<div style="max-width:900px">' +
+        '<div class="grid g-2" style="align-items:start">' +
         '<div class="panel" id="ticket"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
         '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
         '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
@@ -48,13 +48,14 @@
         '<span class="hint">A screenshot of the order confirmation usually settles a cashback query fastest.</span></div>' +
         '<button class="btn btn--primary" type="submit">Send ticket</button></form></div>' +
 
-        '<h2 class="h2" style="margin:38px 0 14px">Frequently asked</h2>' +
-        '<div id="faqList" style="margin-bottom:30px">' + DATA.faqs.map(function (f) {
+        '<div><h2 class="h2" style="margin-bottom:14px">Frequently asked</h2>' +
+        '<div id="faqList">' + DATA.faqs.map(function (f) {
           return '<div class="accordion" data-faq="' + UI.esc((f[0] + ' ' + f[1]).toLowerCase()) + '">' +
             '<button class="accordion__q">' + f[0] + '</button>' +
             '<div class="accordion__a">' + UI.esc(f[1]) + '</div></div>';
-        }).join('') + '</div>' +
-        '</div></div>',
+        }).join('') + '</div></div>' +
+        '</div>' +
+        '</div>',
       mount: function (root) {
         root.querySelector('#faqSearch').addEventListener('input', UI.debounce(function (e) {
           var q = e.target.value.toLowerCase();
