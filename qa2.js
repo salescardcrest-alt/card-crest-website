@@ -341,7 +341,7 @@ async function main() {
   if (markAll) { click(markAll); await wait(60); check('mark all read works', CC.Notifications.unread(USER.id) === 0, `was ${unreadBefore}`); }
 
   /* ---------- 17. support ticket ---------- */
-  await go('#/help');
+  await go('#/contact');
   await wait(60);
   click($('#ticketForm button[type=submit]')); await wait(40);
   const ticketsBefore = CC.Support.all().length;
@@ -352,6 +352,8 @@ async function main() {
   check('support ticket created', CC.Support.all().length === ticketsBefore + 1);
   check('ticket reference shown', !!$('.modal') && /tkt-/.test($('.modal').textContent));
   click($('.modal [data-x]')); await wait(40);
+  await go('#/help');
+  await wait(60);
   setVal($('#faqSearch'), 'cashback'); await wait(260);
   check('faq search filters', $$('[data-faq]').filter(e => e.style.display !== 'none').length > 0);
 
