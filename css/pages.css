@@ -150,17 +150,10 @@
 .notif__ts{font-size:.74rem; color:var(--muted); margin-left:auto; white-space:nowrap}
 
 /* auth */
-.auth-wrap{position:relative; max-width:520px; margin:104px auto 72px; padding-inline:24px; isolation:isolate}
-.auth-wrap::before{
-  content:""; position:absolute; inset:36px -10% -40px; z-index:-1; border-radius:40px; overflow:hidden;
-  background:
-    radial-gradient(420px 280px at 18% 0%, var(--mint) 0%, transparent 70%),
-    radial-gradient(360px 260px at 88% 92%, var(--leaf-soft) 0%, transparent 72%);
-  opacity:.9;
-}
+.auth-wrap{position:relative; max-width:520px; margin:104px auto 72px; padding-inline:24px}
 .auth-brand{
   display:flex; align-items:center; justify-content:center; gap:10px; text-decoration:none;
-  margin-bottom:26px; color:var(--ink);
+  margin-bottom:40px; color:var(--ink);
 }
 .auth-brand .brand__word{font-family:var(--display); font-size:1.3rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase}
 .auth-card{
