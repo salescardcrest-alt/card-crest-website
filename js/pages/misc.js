@@ -22,7 +22,7 @@
     return {
       title: 'Help and support | Card Crest',
       desc: 'Answers about cashback tracking, rewards, applications and your Card Crest account.',
-      html: '<div class="wrap section--tight" style="max-width:1100px">' +
+      html: '<div class="wrap section--tight">' +
         '<div class="section__head"><h1 class="h1">How can we <em>help</em>?</h1>' +
         '<p class="lede">Most questions are answered below. If yours is not, send us a ticket and we will come back within one working day.</p></div>' +
 
@@ -33,6 +33,7 @@
             '<p class="muted small">' + t[1] + '</p></a>';
         }).join('') + '</div>' +
 
+        '<div style="max-width:900px">' +
         '<div class="panel" id="ticket"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
         '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
         '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
@@ -53,7 +54,7 @@
             '<button class="accordion__q">' + f[0] + '</button>' +
             '<div class="accordion__a">' + UI.esc(f[1]) + '</div></div>';
         }).join('') + '</div>' +
-        '</div>',
+        '</div></div>',
       mount: function (root) {
         root.querySelector('#faqSearch').addEventListener('input', UI.debounce(function (e) {
           var q = e.target.value.toLowerCase();
