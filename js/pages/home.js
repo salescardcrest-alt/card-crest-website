@@ -206,22 +206,6 @@
       }).join('') + '</div>' +
       '</section>' +
 
-      /* ---- product bento ---- */
-      '<section class="section"><div class="wrap">' +
-        '<div class="section__head"><div class="eyebrow">What you can do</div>' +
-        '<h2 class="h1">Four ways to <em>pay less</em> with a card you don’t have</h2></div>' +
-        '<div class="bento">' + PRODUCTS.map(function (p, i) {
-          return '<a class="bt bt--' + p.key + ' reveal" href="' + p.href + '" data-service="' + p.key + '">' +
-            '<span class="bt__n">0' + (i + 1) + '</span>' +
-            '<span class="bt__ic">' + p.icon + '</span>' +
-            '<h3 class="bt__t">' + p.name + '</h3>' +
-            '<p class="bt__p">' + p.blurb + '</p>' +
-            '<span class="bt__price">' + p.price + '</span>' +
-            '<span class="bt__go">' + p.cta + ' <i>→</i></span>' +
-          '</a>';
-        }).join('') + '</div>' +
-      '</div></section>' +
-
       /* ---- how it works for both sides ---- */
       '<section class="section section--mist"><div class="wrap">' +
         '<div class="section__head"><div class="eyebrow">Two sides, one safe deal</div>' +
