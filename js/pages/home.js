@@ -25,6 +25,41 @@
       icon: ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.4"/><path d="M9.6 9.2h4.8M9.6 11.4h4.8M10 9.2c3.2 0 3.2 4.4 0 4.4h-.4l3.4 2.2"/>') }
   ];
 
+  /* ---- the signed-in user's name on the phone in the hero picture ----
+     The picture's screen says "Hey, Ayush". For a signed-in user, a small patch in the screen's own dark green covers
+     just that line and shows their first name instead. It sits well inside the screen (nowhere near the phone's
+     edges) and is drawn in a 390x750 box mapped onto the screen with a perspective transform (matrix3d). */
+  var SCREEN = { w: 390, h: 750, quad: [[523, 51], [862, 53], [795, 750], [416, 716]], imgW: 1307, imgH: 805 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
+  function heroName() {
+    var cu = w.CC.Auth && w.CC.Auth.current && w.CC.Auth.current();
+    var first = cu && cu.name ? String(cu.name).trim().split(/\s+/)[0] : '';
+    if (!first) return '';
+    return '<div class="hx__ovl" aria-hidden="true"><div class="hx__nscr"><div class="hx__nhi">Hey, <b>' + UI.esc(first) + '</b> <span>👋</span></div></div></div>';
+  }
+  function heroNameFit(root) {
+    var art = root.querySelector('.hx__art'), scr = root.querySelector('.hx__nscr'), ovl = root.querySelector('.hx__ovl');
+    if (!art || !scr || !ovl) return;
+    var s = [[0, 0], [SCREEN.w, 0], [SCREEN.w, SCREEN.h], [0, SCREEN.h]], t = SCREEN.quad, A = [], B = [], i, j, k;
+    for (i = 0; i < 4; i++) {
+      A.push([s[i][0], s[i][1], 1, 0, 0, 0, -s[i][0] * t[i][0], -s[i][1] * t[i][0]]); B.push(t[i][0]);
+      A.push([0, 0, 0, s[i][0], s[i][1], 1, -s[i][0] * t[i][1], -s[i][1] * t[i][1]]); B.push(t[i][1]);
+    }
+    for (i = 0; i < 8; i++) {                                    // Gaussian elimination
+      var p = i; for (j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+      var tmp = A[i]; A[i] = A[p]; A[p] = tmp; var tb = B[i]; B[i] = B[p]; B[p] = tb;
+      for (j = i + 1; j < 8; j++) { var f = A[j][i] / A[i][i]; for (k = i; k < 8; k++) A[j][k] -= f * A[i][k]; B[j] -= f * B[i]; }
+    }
+    var h = new Array(8);
+    for (i = 7; i >= 0; i--) { var sum = B[i]; for (k = i + 1; k < 8; k++) sum -= A[i][k] * h[k]; h[i] = sum / A[i][i]; }
+    scr.style.transform = 'matrix3d(' + [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1].join(',') + ')';
+    /* the picture is object-fit:fill, so scale x and y separately to follow it exactly at any size */
+    var size = function () {
+      if (!art.isConnected) return;
+      ovl.style.transform = 'scale(' + (art.clientWidth / SCREEN.imgW) + ',' + (art.clientHeight / SCREEN.imgH) + ')';
+    };
+    size();
+    if (w.ResizeObserver) new w.ResizeObserver(size).observe(art); else w.addEventListener('resize', size);
+  }
 
   /* Product tiles lean toward the pointer and the ticket stack drifts with it. Skipped for touch and reduced motion. */
   function tilt(root) {
@@ -108,6 +143,7 @@
       '<div class="hx__top">' +
         '<div class="hx__art" role="img" aria-label="The Card Crest app on a phone in an airport lounge, with floating Lounge, Movies, Offers and Pay &amp; Earn tiles">' +
           '<img class="hx__artimg" src="assets/hero/scene-clean.jpg" srcset="assets/hero/scene-clean.jpg 1307w, assets/hero/scene-clean@2x.jpg 2614w" sizes="(max-width: 1024px) 100vw, 64vw" width="1307" height="805" alt="" fetchpriority="high">' +
+          heroName() +
           [['Lounge', 216, 307, -4], ['Movies', 150, 542, 10], ['Offers', 1041, 297, -8], ['Pay &amp; Earn', 1132, 480, 8]].map(function (l) {            return '<b class="hx__lbl" aria-hidden="true" style="left:' + (l[1] / 13.07).toFixed(2) + '%; top:' + (l[2] / 8.05).toFixed(2) + '%; --r:' + l[3] + 'deg">' + l[0] + '</b>';          }).join('') +
         '</div>' +
         '<div class="wrap hx__in">' +
@@ -299,6 +335,7 @@
       mount: function (root) {
         w.CC.Hero.mount(root);
         tilt(root);
+        heroNameFit(root);
         fx(root);
         w.CC.Render.bindCompare(root);
         w.CC.Render.bindOfferActions(root);

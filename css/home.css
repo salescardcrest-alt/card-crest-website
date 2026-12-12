@@ -586,9 +586,21 @@ html[data-theme="dark"] .hx ~ .section .accordion{background:var(--surface); bor
 }
 
 /* ============================================================
-   The phone screen drawn as real text, laid over the picture (sharp at any size)
+   The hero picture, and the signed-in user's name laid over the "Hey, Ayush" line on its phone screen
    ============================================================ */
 .hx__artimg{position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block}
+.hx__ovl{position:absolute; left:0; top:0; width:1307px; height:805px; transform-origin:0 0; pointer-events:none}
+.hx__nscr{position:absolute; left:0; top:0; width:390px; height:750px; transform-origin:0 0}
+/* covers only the greeting line (screen box 18..372 x 156..203), in the screen's own green, with soft edges */
+.hx__nhi{position:absolute; left:18px; top:156px; width:354px; height:47px; padding-left:10px; box-sizing:border-box;
+  background:linear-gradient(90deg,#0b2520,#07201c 16%,#07201c);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 30px),transparent),linear-gradient(180deg,transparent,#000 6px,#000 calc(100% - 3px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 30px),transparent),linear-gradient(180deg,transparent,#000 6px,#000 calc(100% - 3px),transparent);
+  -webkit-mask-composite:source-in; mask-composite:intersect;
+  font-family:"Outfit","Urbanist",sans-serif; font-weight:700; font-size:31px; line-height:43px; letter-spacing:-.01em; color:#fff;
+  white-space:nowrap; text-transform:none; text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.hx__nhi b{display:inline-block; max-width:220px; overflow:hidden; text-overflow:ellipsis; vertical-align:bottom; font-weight:inherit}
+.hx__nhi span{font-size:.9em}
 
 /* ---------- no gaps: the page cannot be zoomed out below the phone's width, and an odd last card fills its row ---------- */
 html{max-width:100%}
