@@ -9,26 +9,29 @@
 The picture is `assets/email/confirm-email.gif` on the website, so push the site first.
 `{{ .ConfirmationURL }}`, `{{ .SiteURL }}` and `{{ .Data.name }}` are filled in by Supabase.
 
-To send these from admin@cardcrest.in instead of Supabase's own address, add the same Hostinger SMTP details under
-Authentication → Emails → SMTP Settings (host smtp.hostinger.com, port 465, the mailbox and its password).
+To send these from support@cardcrest.in instead of Supabase's own address, add the matching Zoho Mail SMTP details under
+Authentication → Emails → SMTP Settings (support@cardcrest.in is a Zoho Mail mailbox, not Hostinger — host smtp.zoho.in or
+smtp.zoho.com, port 465, the mailbox and its own password).
 
-## Send the confirmation email from admin@cardcrest.in
+## Send the confirmation email from support@cardcrest.in
 
 The "From" address of the sign-up email is not in the website code. It is set in Supabase:
 
 1. Supabase → **Authentication** → **Emails** → **SMTP Settings** → turn on **Enable custom SMTP**.
 2. Fill in:
-   - Sender email: `admin@cardcrest.in`
+   - Sender email: `support@cardcrest.in`
    - Sender name: `Card Crest`
-   - Host: `smtp.hostinger.com` (Hostinger Titan mail: `smtp.titan.email`)
+   - Host: `smtp.zoho.in` (use `smtp.zoho.com` instead if the mailbox was created on zoho.com, not zoho.in)
    - Port: `465`
-   - Username: `admin@cardcrest.in`
-   - Password: the mailbox password (Hostinger hPanel → Emails)
+   - Username: `support@cardcrest.in`
+   - Password: the mailbox's own password (Zoho Mail → Settings, or an app-specific password if two-factor
+     authentication is on for this mailbox — Zoho requires one in that case, not the regular login password)
 3. Save, then sign up with a new email address to test it.
 
-The mailbox `admin@cardcrest.in` must exist in Hostinger. If the mail lands in spam, check that the domain's SPF and DKIM
-records for cardcrest.in are on (Hostinger hPanel → Emails → the domain → DNS / Email authentication).
-The alert emails (Share & Earn) use their own secrets: `SMTP_USER` should also be `admin@cardcrest.in` (see MARKETPLACE.md).
+The mailbox `support@cardcrest.in` must exist in Zoho Mail. If the mail lands in spam, check that the domain's SPF and
+DKIM records for cardcrest.in are on (Zoho Mail Admin Console → Domains → the domain → Email Authentication).
+The alert emails (Share & Earn, and the "Raise a ticket" notification) use their own secrets: `SMTP_HOST`, `SMTP_USER`
+and `SMTP_PASSWORD` should match these same Zoho details (see MARKETPLACE.md).
 
 # Password reset email
 

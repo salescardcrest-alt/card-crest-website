@@ -4,14 +4,15 @@
 // How it is triggered: a Supabase Database Webhook on INSERT into public.mk_outbox calls this function.
 // The database only queues an email row for people who opted in (see mk_set_email_alerts in 05_marketplace.sql).
 //
-// It sends through any normal SMTP mailbox, for example a Hostinger mailbox such as admin@cardcrest.in.
+// It sends through any normal SMTP mailbox — support@cardcrest.in is a Zoho Mail mailbox.
 // Secrets to set (Supabase dashboard > Edge Functions > Secrets):
-//   SMTP_HOST      smtp.hostinger.com            (Hostinger Titan mail uses smtp.titan.email)
+//   SMTP_HOST      smtp.zoho.in                  (use smtp.zoho.com if the mailbox was created on zoho.com)
 //   SMTP_PORT      465                            (465 = secure SSL; use 587 only if your host says so)
-//   SMTP_USER      admin@cardcrest.in             (the full mailbox address)
-//   SMTP_PASSWORD  the mailbox password           (set in Hostinger hPanel > Emails; never share it)
+//   SMTP_USER      support@cardcrest.in           (the full mailbox address)
+//   SMTP_PASSWORD  the mailbox's own password, or an app-specific password if two-factor authentication is on
+//                  (set in Zoho Mail > Settings; never share it)
 //   WEBHOOK_SECRET any long random text; the same text goes in the webhook's "x-webhook-secret" header
-//   SITE_URL       https://salescardcrest-alt.github.io/card-crest-website/
+//   SITE_URL       https://www.cardcrest.in/
 // Older setups that used GMAIL_USER / GMAIL_APP_PASSWORD still work (host defaults to smtp.gmail.com).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided to Edge Functions automatically.
 // The service-role key stays on the server: it is never put in the website or the app.

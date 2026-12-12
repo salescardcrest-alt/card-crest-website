@@ -57,14 +57,20 @@
 
   function fail(msg) { return { ok: false, error: msg }; }
 
-  function friendly(err) {
+  /* kind says which email was being sent, so a send failure names the right one instead of always
+     saying "confirmation email" (that used to happen even for a failed password-reset or code send). */
+  function friendly(err, kind) {
     var m = (err && err.message) || 'Something went wrong. Please try again.';
     if (/invalid login credentials/i.test(m)) return 'Email or password is incorrect.';
     if (/email not confirmed/i.test(m)) return 'Confirm your email first — check your inbox for the link.';
     if (/already registered|already been registered/i.test(m)) return 'An account already uses that email address.';
     if (/rate limit/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
     if (/only request this after|security purposes/i.test(m)) return 'Please wait a minute before asking for another code.';
-    if (/error sending (confirmation|recovery|magic|email)|sending .* email|smtp/i.test(m)) return 'We could not send the confirmation email just now. Please try again in a few minutes, or contact Card Crest support if it keeps happening.';
+    if (/error sending (confirmation|recovery|magic|email)|sending .* email|smtp/i.test(m)) {
+      var what = kind === 'recovery' ? 'password reset email' : kind === 'code' ? 'verification code' :
+        kind === 'emailChange' ? 'confirmation email to your new address' : 'confirmation email';
+      return 'We could not send the ' + what + ' just now. Please try again in a few minutes, or contact Card Crest support if it keeps happening.';
+    }
     return m;
   }
 
@@ -169,7 +175,7 @@
           email: email, password: data.password,
           options: { data: meta, emailRedirectTo: location.origin + location.pathname }
         }).then(function (r) {
-          if (r.error) return fail(friendly(r.error));
+          if (r.error) return fail(friendly(r.error, 'confirmation'));
           // Supabase returns an empty identities list for an email that already exists.
           if (r.data.user && r.data.user.identities && !r.data.user.identities.length) {
             return fail('An account already uses that email address.');
@@ -180,7 +186,7 @@
             S.set('session', u.id);
             return { ok: true, user: u };
           });
-        }).catch(function (e) { return fail(friendly(e)); });
+        }).catch(function (e) { return fail(friendly(e, 'confirmation')); });
       }
       var exists = S.where('users', function (x) { return x.email.toLowerCase() === email; }).length;
       if (exists) return Promise.resolve(fail('An account already uses that email address.'));
@@ -218,8 +224,8 @@
       if (!sb) return Promise.resolve({ ok: true });
       return sb.auth.resetPasswordForEmail(String(email).trim(), {
         redirectTo: location.origin + location.pathname
-      }).then(function (r) { return r.error ? fail(friendly(r.error)) : { ok: true }; })
-        .catch(function (e) { return fail(friendly(e)); });
+      }).then(function (r) { return r.error ? fail(friendly(r.error, 'recovery')) : { ok: true }; })
+        .catch(function (e) { return fail(friendly(e, 'recovery')); });
     },
 
     /* Real-time "is this email registered?" check for the sign-in page, so Forgot password can tell someone
@@ -244,8 +250,8 @@
       if (!u) return Promise.resolve(fail('You need to be signed in.'));
       if (sb) {
         return sb.auth.signInWithOtp({ email: u.email, options: { shouldCreateUser: false } })
-          .then(function (r) { return r.error ? fail(friendly(r.error)) : { ok: true, to: u.email }; })
-          .catch(function (e) { return fail(friendly(e)); });
+          .then(function (r) { return r.error ? fail(friendly(r.error, 'code')) : { ok: true, to: u.email }; })
+          .catch(function (e) { return fail(friendly(e, 'code')); });
       }
       demoCode = String(Math.floor(100000 + Math.random() * 900000));
       return Promise.resolve({ ok: true, to: u.email, demoCode: demoCode });
@@ -268,8 +274,8 @@
       if (!u) return Promise.resolve(fail('You need to be signed in.'));
       if (sb) {
         return sb.auth.updateUser({ email: newEmail }, { emailRedirectTo: location.origin + location.pathname })
-          .then(function (r) { return r.error ? fail(friendly(r.error)) : { ok: true, pending: true }; })
-          .catch(function (e) { return fail(friendly(e)); });
+          .then(function (r) { return r.error ? fail(friendly(r.error, 'emailChange')) : { ok: true, pending: true }; })
+          .catch(function (e) { return fail(friendly(e, 'emailChange')); });
       }
       S.update('users', u.id, { email: newEmail });
       return Promise.resolve({ ok: true });

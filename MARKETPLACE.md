@@ -106,13 +106,14 @@ also emailed to the address on their account (for example their Gmail). It is of
 switch it off the same way.
 
 How it works: the database (`mk_notify_open`) queues an email row in `mk_outbox` only for people who opted in
-(`mk_member.email_alerts`). The Edge Function `supabase/functions/send-alert-email` sends each queued row through Gmail.
+(`mk_member.email_alerts`). The Edge Function `supabase/functions/send-alert-email` sends each queued row through the SMTP mailbox below.
 
 One-time setup (the website part works without it; without it the emails stay queued):
 1. Run `supabase/05_marketplace.sql` again in the SQL Editor (adds the opt-in column and `mk_set_email_alerts`).
-2. Use the mailbox you send from. A Hostinger mailbox such as admin@cardcrest.in needs no app password: it uses the mailbox password (Hostinger hPanel, Emails). A Gmail mailbox needs an App password instead.
+2. Use the mailbox you send from. support@cardcrest.in is a Zoho Mail mailbox: it uses that mailbox's own password (or an
+   app-specific password if two-factor authentication is on for it — Zoho requires one in that case). A Gmail mailbox needs an App password instead.
 3. In Supabase, Edge Functions, create `send-alert-email` and paste `supabase/functions/send-alert-email/index.ts`, then add these secrets:
-   `SMTP_HOST` (smtp.hostinger.com), `SMTP_PORT` (465), `SMTP_USER` (admin@cardcrest.in), `SMTP_PASSWORD`, `WEBHOOK_SECRET` (any long random text), `SITE_URL`.
+   `SMTP_HOST` (smtp.zoho.in, or smtp.zoho.com if the mailbox was created on zoho.com), `SMTP_PORT` (465), `SMTP_USER` (support@cardcrest.in), `SMTP_PASSWORD`, `WEBHOOK_SECRET` (any long random text), `SITE_URL`.
 4. In Supabase, Database, Webhooks: create a webhook on table `mk_outbox`, event **Insert**, type **Supabase Edge Function**,
    function `send-alert-email`, with the HTTP header `x-webhook-secret` set to the same `WEBHOOK_SECRET`.
 Never put the service-role key or the app password in the website or the app.
