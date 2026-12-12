@@ -59,17 +59,42 @@
           UI.modal({
             title: 'Reset your password',
             body: '<p class="muted">Enter your email and we will send a reset link.</p>' +
-              '<div class="field" style="margin-top:16px"><label for="f-email">Email address</label><input id="f-email" type="email"></div>' +
+              '<div class="field" style="margin-top:16px"><label for="f-email">Email address</label><input id="f-email" type="email" autocomplete="email">' +
+              '<span class="hint" data-email-hint style="display:block; margin-top:6px; min-height:1.1em"></span></div>' +
               (Auth.remote ? '' : '<p class="small muted" style="margin-top:14px">Demo mode — no email is actually sent.</p>'),
             foot: '<button class="btn btn--ghost" data-x>Cancel</button><button class="btn btn--primary" data-send>Send reset link</button>',
             onMount: function (m) {
-              m.querySelector('[data-send]').onclick = function () {
-                var v = m.querySelector('#f-email').value.trim();
+              var input = m.querySelector('#f-email'), hint = m.querySelector('[data-email-hint]'), send = m.querySelector('[data-send]');
+              var known = null, checkTimer = null, checkSeq = 0;
+              function setHint(text, color) { hint.textContent = text; hint.style.color = color || 'var(--muted)'; }
+              input.addEventListener('input', function () {
+                known = null; clearTimeout(checkTimer);
+                var v = input.value.trim();
+                if (!v || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { setHint(''); return; }
+                setHint('Checking…');
+                var seq = ++checkSeq;
+                checkTimer = setTimeout(function () {
+                  Auth.emailExists(v).then(function (res) {
+                    if (seq !== checkSeq || input.value.trim() !== v) return;   // typed again meanwhile
+                    if (!res.ok) { setHint(''); return; }
+                    known = res.exists;
+                    setHint(res.exists ? 'This email is registered with Card Crest.' : 'No Card Crest account uses this email.',
+                      res.exists ? 'var(--crest)' : 'var(--danger)');
+                  });
+                }, 400);
+              });
+              send.onclick = function () {
+                var v = input.value.trim();
                 if (!v) return UI.toast('Enter your email address', 'error');
-                UI.closeModal();
+                if (known === false) { setHint('No Card Crest account uses this email.', 'var(--danger)'); input.focus(); return; }
+                send.disabled = true; send.textContent = 'Sending…';
                 Auth.resetPassword(v).then(function (res) {
+                  send.disabled = false; send.textContent = 'Send reset link';
                   if (!res.ok) return UI.toast(res.error, 'error');
-                  UI.toast('If that email is registered, a reset link is on its way');
+                  UI.closeModal();
+                  UI.toast(known === true
+                    ? 'Reset link sent to ' + v + '. Check your inbox (and spam folder) — it can take a few minutes.'
+                    : 'If ' + v + ' is registered, a reset link is on its way. Check spam if it does not arrive soon.');
                 });
               };
             }

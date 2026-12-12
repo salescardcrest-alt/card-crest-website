@@ -29,3 +29,24 @@ The "From" address of the sign-up email is not in the website code. It is set in
 The mailbox `admin@cardcrest.in` must exist in Hostinger. If the mail lands in spam, check that the domain's SPF and DKIM
 records for cardcrest.in are on (Hostinger hPanel → Emails → the domain → DNS / Email authentication).
 The alert emails (Share & Earn) use their own secrets: `SMTP_USER` should also be `admin@cardcrest.in` (see MARKETPLACE.md).
+
+# Password reset email
+
+`reset-password.html` is the email someone gets from "Forgot password?" on the sign-in page. Supabase sends it, so it is set in the dashboard, same place as the confirm-signup template:
+
+1. Supabase → Authentication → Emails (Email Templates) → **Reset password**.
+2. Subject: `Reset your password`
+3. Paste the whole of `reset-password.html` into the message body and save.
+
+**Important — the dashboard's stored template for Reset password previously hardcoded a stale GitHub Pages address
+(`https://salescardcrest-alt.github.io/card-crest-website/...`) as the reset link's domain, instead of the live
+site. A reset link whose domain does not match the sending domain (cardcrest.in) is a classic signal spam filters
+use to silently junk or drop mail, which is the most likely reason reset emails were not arriving even though
+sign-up confirmation emails were. `reset-password.html` fixes this by building the link from `{{ .SiteURL }}`
+instead, so it always points at whatever Site URL is set in Authentication → URL Configuration (should be
+`https://www.cardcrest.in/`).**
+
+The website's own code (`js/services/authService.js`) expects the link in exactly this form —
+`{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery` — so it can exchange the token for a session from any
+browser or device, not just the one the request was made from. Do not switch this to `{{ .ConfirmationURL }}`
+without also changing that code.

@@ -29,7 +29,7 @@
   /* ---- the app screen on the phone in the hero picture ----
      The picture is a low-resolution render, so its own screen text is soft. This draws the same screen as real text and
      icons (sharp at any size) and lays it over the phone using the four corners of the phone's screen in the picture. */
-  var PHONE = { w: 390, h: 750, quad: [[527, 53], [853, 55], [791, 722], [423, 712]], imgW: 1307 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
+  var PHONE = { w: 390, h: 750, quad: [[523, 51], [862, 53], [795, 750], [416, 716]], imgW: 1307 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
   function icon(path, extra) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (extra || '') + '>' + path + '</svg>'; }
   function phoneApp(name) {
     var stroke = ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';

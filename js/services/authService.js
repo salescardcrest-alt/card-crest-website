@@ -222,6 +222,20 @@
         .catch(function (e) { return fail(friendly(e)); });
     },
 
+    /* Real-time "is this email registered?" check for the sign-in page, so Forgot password can tell someone
+       straight away instead of only after they submit. Only a true/false comes back (see supabase/14_email_registered.sql). */
+    emailExists: function (email) {
+      email = String(email || '').trim().toLowerCase();
+      if (!email) return Promise.resolve({ ok: true, exists: false });
+      if (!sb) {
+        var u = S.where('users', function (x) { return x.email.toLowerCase() === email; })[0];
+        return Promise.resolve({ ok: true, exists: !!u });
+      }
+      return sb.rpc('email_registered', { p_email: email }).then(function (r) {
+        return r.error ? fail(friendly(r.error)) : { ok: true, exists: r.data === true };
+      }).catch(function (e) { return fail(friendly(e)); });
+    },
+
     /* ---- verification code for sensitive changes (email / mobile) ----
        Supabase: a one-time code is emailed to the CURRENT address (the "Magic Link" email template
        must include {{ .Token }}). Demo mode: the code is made locally and shown in the dialog. */
