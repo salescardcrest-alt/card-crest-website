@@ -101,7 +101,10 @@
     var host = d.getElementById('toasts');
     var el = d.createElement('div');
     el.className = 'toast' + (kind === 'error' ? ' toast--err' : '');
-    el.innerHTML = '<span class="toast__i">' + (kind === 'error' ? '!' : '&check;') + '</span><span>' + UI.esc(msg) + '</span>';
+    var ico = kind === 'error'
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.4" fill="#fff"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    el.innerHTML = '<span class="toast__i">' + ico + '</span><span>' + UI.esc(msg) + '</span>';
     host.appendChild(el);
     setTimeout(function () {
       el.classList.add('is-out');
