@@ -69,7 +69,10 @@
     if (/error sending (confirmation|recovery|magic|email)|sending .* email|smtp/i.test(m)) {
       var what = kind === 'recovery' ? 'password reset email' : kind === 'code' ? 'verification code' :
         kind === 'emailChange' ? 'confirmation email to your new address' : 'confirmation email';
-      return 'We could not send the ' + what + ' just now. Please try again in a few minutes, or contact Card Crest support if it keeps happening.';
+      /* console.error, not just the toast, so the real reason (bad SMTP auth, wrong host, blocked port...) is
+         visible in devtools without reproducing the failure again. */
+      console.error('[CardCrest email send failed - ' + (kind || 'confirmation') + ']', m);
+      return 'We could not send the ' + what + ' just now (' + m + '). Please try again in a few minutes, or contact Card Crest support if it keeps happening.';
     }
     return m;
   }
