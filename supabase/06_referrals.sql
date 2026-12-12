@@ -56,12 +56,12 @@ begin
     -- first name and the first letter of the last name, so a friend's full name is not shown
     fname := public.cc_short_name(new.raw_user_meta_data->>'name');
     insert into public.referrals (id, user_id, name, status, reward)
-    values ('ref-' || replace(gen_random_uuid()::text, '-', ''), ref, fname, 'successful', 100);
+    values ('ref-' || replace(gen_random_uuid()::text, '-', ''), ref, fname, 'successful', 50);
     insert into public.notifications (id, user_id, type, title, body)
     values (
       'ntf-' || replace(gen_random_uuid()::text, '-', ''),
       ref, 'referral', 'Referral reward credited',
-      fname || ' joined with your code. ₹100 has been added to your balance.'
+      fname || ' joined with your code. ₹50 has been added to your balance.'
     );
   end if;
   exception when others then null;
@@ -80,7 +80,7 @@ end $$;
 
 -- Catch up: friends who already signed up with a code before this script existed
 insert into public.referrals (id, user_id, name, status, reward)
-select 'ref-' || replace(gen_random_uuid()::text, '-', ''), r.ref, r.fname, 'successful', 100
+select 'ref-' || replace(gen_random_uuid()::text, '-', ''), r.ref, r.fname, 'successful', 50
 from (
   select u.id as uid, public.cc_referrer_for(u.raw_user_meta_data->>'referral_code') as ref,
          public.cc_short_name(u.raw_user_meta_data->>'name') as fname
@@ -91,4 +91,4 @@ where r.ref is not null and r.ref <> r.uid
   and not exists (select 1 from public.referrals x where x.user_id = r.ref and x.name = r.fname);
 
 -- If an earlier version of this script already added "pending" rows, pay them now
-update public.referrals set status = 'successful', reward = 100 where status = 'pending' and id like 'ref-%' and reward = 0;
+update public.referrals set status = 'successful', reward = 50 where status = 'pending' and id like 'ref-%' and reward = 0;

@@ -62,10 +62,10 @@ begin
   fname := public.cc_short_name(me.name);
   update public.profiles set referred_by = ref where id = u;
   insert into public.referrals (id, user_id, name, status, reward)
-  values ('ref-' || replace(gen_random_uuid()::text, '-', ''), ref, fname, 'successful', 100);
+  values ('ref-' || replace(gen_random_uuid()::text, '-', ''), ref, fname, 'successful', 50);
   insert into public.notifications (id, user_id, type, title, body)
   values ('ntf-' || replace(gen_random_uuid()::text, '-', ''), ref, 'referral', 'Referral reward credited',
-          fname || ' joined with your code. ₹100 has been added to your balance.');
+          fname || ' joined with your code. ₹50 has been added to your balance.');
   return jsonb_build_object('ok', true);
 end $$;
 
