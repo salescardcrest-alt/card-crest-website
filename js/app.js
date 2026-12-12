@@ -262,7 +262,7 @@
     el.id = 'notifAsk'; el.className = 'notif-ask'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Allow notifications');
     el.innerHTML = '<div class="notif-ask__ico" aria-hidden="true">&#128276;</div>' +
       '<div class="notif-ask__t"><strong>Turn on notifications?</strong>' +
-      '<span>Get an alert the moment a request you can fulfil is posted, or your application or reward changes. You can change this any time in your browser settings.</span></div>' +
+      '<span>Get notified about new requests, applications and rewards.</span></div>' +
       '<div class="notif-ask__b"><button type="button" class="btn btn--primary btn--sm" data-allow>Allow</button>' +
       '<button type="button" class="btn btn--ghost btn--sm" data-later>Not now</button></div>';
     d.body.appendChild(el);
