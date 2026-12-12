@@ -120,7 +120,9 @@
         pre = sb.auth.verifyOtp({ token_hash: th, type: 'recovery' }).then(function (r) {
           history.replaceState(null, '', location.pathname + location.hash);
           if (r.error) Auth.recoveryError = 'That reset link has expired or was already used. Request a new one from Sign in, then Forgot password.';
-          else recovering = true;
+          else { recovering = true; w.dispatchEvent(new CustomEvent('cc:recovery')); }   // the onAuthStateChange listener above only
+          // fires PASSWORD_RECOVERY for the hash-based flow; verifyOtp signs the person in as a plain SIGNED_IN, so without this the
+          // app never asks for a new password and the reset link just logs them straight into their existing account.
         }).catch(function () { Auth.recoveryError = 'We could not check that reset link. Request a new one and try again.'; });
       }
       return pre.then(function () { return sb.auth.getSession(); }).then(function (r) {

@@ -29,7 +29,7 @@
   /* ---- the app screen on the phone in the hero picture ----
      The picture is a low-resolution render, so its own screen text is soft. This draws the same screen as real text and
      icons (sharp at any size) and lays it over the phone using the four corners of the phone's screen in the picture. */
-  var PHONE = { w: 390, h: 750, quad: [[523, 51], [862, 53], [795, 750], [416, 716]], imgW: 1307 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
+  var PHONE = { w: 390, h: 750, quad: [[523, 51], [862, 53], [795, 750], [416, 716]], imgW: 1307, imgH: 805 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
   function icon(path, extra) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (extra || '') + '>' + path + '</svg>'; }
   function phoneApp(name) {
     var stroke = ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -82,7 +82,13 @@
     var h = new Array(8);
     for (i = 7; i >= 0; i--) { var sum = B[i]; for (k = i + 1; k < 8; k++) sum -= A[i][k] * h[k]; h[i] = sum / A[i][i]; }
     app.style.transform = 'matrix3d(' + [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1].join(',') + ')';
-    var size = function () { if (!art.isConnected) return; ovl.style.transform = 'scale(' + (art.clientWidth / PHONE.imgW) + ')'; };
+    /* .hx__artimg is always object-fit:fill (css/home.css), so whenever art's own box ratio does not exactly match
+       the photo's 1307:805, the picture is stretched non-uniformly — a single scale() here would then drift further
+       off the further down the phone screen you go. Scaling x and y independently keeps the overlay matched regardless. */
+    var size = function () {
+      if (!art.isConnected) return;
+      ovl.style.transform = 'scale(' + (art.clientWidth / PHONE.imgW) + ',' + (art.clientHeight / PHONE.imgH) + ')';
+    };
     size();
     if (w.ResizeObserver) new w.ResizeObserver(size).observe(art); else w.addEventListener('resize', size);
   }
