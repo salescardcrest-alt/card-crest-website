@@ -107,7 +107,7 @@
       '<section class="hx">' +
       '<div class="hx__top">' +
         '<div class="hx__art" role="img" aria-label="The Card Crest app on a phone in an airport lounge, with floating Lounge, Movies, Offers and Pay &amp; Earn tiles">' +
-          '<img class="hx__artimg" src="assets/hero/scene-clean.jpg" width="1307" height="805" alt="" fetchpriority="high">' +
+          '<img class="hx__artimg" src="assets/hero/scene-clean.jpg" srcset="assets/hero/scene-clean.jpg 1307w, assets/hero/scene-clean@2x.jpg 2614w" sizes="(max-width: 1024px) 100vw, 64vw" width="1307" height="805" alt="" fetchpriority="high">' +
           [['Lounge', 216, 307, -4], ['Movies', 150, 542, 10], ['Offers', 1041, 297, -8], ['Pay &amp; Earn', 1132, 480, 8]].map(function (l) {            return '<b class="hx__lbl" aria-hidden="true" style="left:' + (l[1] / 13.07).toFixed(2) + '%; top:' + (l[2] / 8.05).toFixed(2) + '%; --r:' + l[3] + 'deg">' + l[0] + '</b>';          }).join('') +
         '</div>' +
         '<div class="wrap hx__in">' +
