@@ -30,6 +30,17 @@
      The picture is a low-resolution render, so its own screen text is soft. This draws the same screen as real text and
      icons (sharp at any size) and lays it over the phone using the four corners of the phone's screen in the picture. */
   var PHONE = { w: 390, h: 750, quad: [[523, 51], [862, 53], [795, 750], [416, 716]], imgW: 1307, imgH: 805 };   // picture pixels: top-left, top-right, bottom-right, bottom-left
+  /* The real photographed screen is not a flat quadrilateral: its right edge (and the bottom edge near the
+     bottom-right corner) curves inward noticeably more than the four PHONE.quad corners alone capture — a straight
+     line between those corners overshoots past the real glass there by up to ~20 picture pixels, painting over the
+     phone's own chrome edge. These are the real edge traced point by point (clockwise from the top-left), used to
+     clip the overlay to the screen's true shape instead of a straight-sided rounded rectangle. */
+  var PHONE_EDGE = [
+    [525, 55], [620, 53], [720, 54], [810, 58], [843, 80], [848, 150], [844, 180], [840, 210], [837, 240],
+    [835, 270], [834, 300], [830, 330], [826, 360], [816, 390], [812, 420], [811, 450], [810, 480], [807, 510],
+    [793, 540], [789, 570], [785, 600], [781, 630], [781, 660], [773, 690], [765, 715], [735, 733], [690, 737],
+    [600, 730], [510, 721], [450, 714], [423, 710], [423, 650], [430, 500], [453, 350], [478, 250], [502, 150], [518, 75]
+  ];
   function icon(path, extra) { return '<svg viewBox="0 0 24 24" aria-hidden="true"' + (extra || '') + '>' + path + '</svg>'; }
   function phoneApp(name) {
     var stroke = ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
@@ -82,6 +93,17 @@
     var h = new Array(8);
     for (i = 7; i >= 0; i--) { var sum = B[i]; for (k = i + 1; k < 8; k++) sum -= A[i][k] * h[k]; h[i] = sum / A[i][i]; }
     app.style.transform = 'matrix3d(' + [h[0], h[3], 0, h[6], h[1], h[4], 0, h[7], 0, 0, 1, 0, h[2], h[5], 0, 1].join(',') + ')';
+    /* Inverse of the same homography: picture pixels (X,Y) -> the app box's own local coordinates (u,v), so
+       PHONE_EDGE's real-edge points can clip the overlay to the screen's true shape after the transform above. */
+    var clip = PHONE_EDGE.map(function (p) {
+      var X = p[0], Y = p[1];
+      var a11 = h[0] - X * h[6], a12 = h[1] - X * h[7], b1 = X - h[2];
+      var a21 = h[3] - Y * h[6], a22 = h[4] - Y * h[7], b2 = Y - h[5];
+      var det = a11 * a22 - a12 * a21;
+      var u = (b1 * a22 - a12 * b2) / det, v = (a11 * b2 - b1 * a21) / det;
+      return u.toFixed(1) + 'px ' + v.toFixed(1) + 'px';
+    }).join(',');
+    app.style.clipPath = app.style.webkitClipPath = 'polygon(' + clip + ')';
     /* .hx__artimg is always object-fit:fill (css/home.css), so whenever art's own box ratio does not exactly match
        the photo's 1307:805, the picture is stretched non-uniformly — a single scale() here would then drift further
        off the further down the phone screen you go. Scaling x and y independently keeps the overlay matched regardless. */
