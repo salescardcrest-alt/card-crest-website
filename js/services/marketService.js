@@ -22,7 +22,7 @@
   var TEST_SECRET = 'cc_test_webhook_secret';
 
   var COLS = ['mkRequests', 'mkCards', 'mkFees', 'mkLedger', 'mkMessages', 'mkProofs', 'mkDisputes', 'mkRatings',
-              'mkPayouts', 'mkKyc', 'mkQuota', 'mkWebhook', 'mkAudit', 'mkOutbox', 'mkTrust'];
+              'mkPayouts', 'mkKyc', 'mkQuota', 'mkWebhook', 'mkAudit', 'mkOutbox', 'mkTrust', 'mkGiftOrders'];
 
   /* ---------- tiny SHA-256 + HMAC (signature check works on any origin) ---------- */
   function sha256(bytes) {
@@ -720,7 +720,12 @@
   }
   var TABLES = { mkRequests: 'mk_requests', mkCards: 'mk_cards', mkFees: 'mk_fee_config', mkLedger: 'mk_ledger', mkMessages: 'mk_messages',
     mkProofs: 'mk_proofs', mkDisputes: 'mk_disputes', mkRatings: 'mk_ratings', mkPayouts: 'mk_payouts', mkKyc: 'mk_kyc', mkTrust: 'mk_trust_events',
-    mkQuota: 'mk_quota_use', mkAudit: 'mk_audit_log', mkOutbox: 'mk_outbox' };
+    mkQuota: 'mk_quota_use', mkAudit: 'mk_audit_log', mkOutbox: 'mk_outbox',
+    // gift_orders_admin (supabase/24_gift_order_admin_read.sql, card-crest-android repo) gates on is_admin()
+    // in its own WHERE clause and excludes code_enc/pin_enc -- a non-admin, or a query for someone else's
+    // order, simply gets no rows back; it is read-only here, same as on the app, since delivery runs through
+    // the separate backend automation that calls deliver_gift_order(), not from this site.
+    mkGiftOrders: 'gift_orders_admin' };
   var remoteOpen = [];
   var remoteMember = {};
 
@@ -836,6 +841,7 @@
   Market.kyc = function (uid) { return col('mkKyc').filter(function (k) { return k.userId === uid; })[0] || null; };
   Market.kycAll = function () { return col('mkKyc').slice(); };
   Market.payouts = function (uid) { return col('mkPayouts').filter(function (p) { return !uid || p.userId === uid; }).sort(byNewest); };
+  Market.giftOrders = function () { return col('mkGiftOrders').slice().sort(byNewest); };
   Market.outbox = function () { return col('mkOutbox'); };
   Market.nameOf = function (id) { return remoteMember[id] ? tc(remoteMember[id].name) : nameOf(id); };
   /* is "email me new requests" switched on for this person? (the email goes to their account address) */

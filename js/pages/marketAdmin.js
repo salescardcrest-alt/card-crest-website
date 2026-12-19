@@ -10,7 +10,7 @@
 
   var MA = { sections: [
     ['market', 'Marketplace'], ['mk-disputes', 'Disputes'], ['mk-kyc', 'KYC'],
-    ['mk-sharing', 'Reward sharing'], ['mk-fees', 'Fees'], ['mk-payouts', 'Payouts'], ['mk-reports', 'Revenue']
+    ['mk-sharing', 'Reward sharing'], ['mk-fees', 'Fees'], ['mk-payouts', 'Payouts'], ['mk-giftcards', 'Gift cards'], ['mk-reports', 'Revenue']
   ], views: {} };
 
   var STATUS_TONE = { SETTLED: 'ok', CONFIRMED: 'ok', PAID: 'info', ACCEPTED: 'warn', FULFILLED: 'warn', DISPUTED: 'danger', CREATED: 'grey', EXPIRED: 'grey', CANCELLED: 'grey', REFUNDED: 'grey' };
@@ -219,6 +219,18 @@
         return '<tr><td>' + esc(M.nameOf(p.userId)) + '</td><td>' + esc(p.destination) + warn + '</td><td>' + dt(p.createdAt) + '</td><td><span class="badge badge--' + (p.status === 'PAID' ? 'ok' : p.status === 'REJECTED' ? 'danger' : 'warn') + '">' + p.status.charAt(0) + p.status.slice(1).toLowerCase() + '</span>' + (p.ref ? '<div class="small muted">' + esc(p.ref) + '</div>' : '') + '</td><td class="num"><strong>' + money(p.amount) + '</strong></td>' +
           '<td style="text-align:right; white-space:nowrap">' + (p.status === 'REQUESTED' ? '<button class="btn btn--primary btn--xs" data-pay="' + p.id + '">Mark paid</button> <button class="btn btn--danger btn--xs" data-pay-no="' + p.id + '">Reject</button>' : '') + '</td></tr>';
       }), 'No payouts requested.');
+  };
+
+  /* ---------------- gift card orders (read-only: delivery runs through the backend automation) ---------------- */
+  MA.views['mk-giftcards'] = function () {
+    var all = M.giftOrders();
+    var byEmail = dupIndex(all.map(function (g) { return { key: g.email, owner: g.userId }; }));
+    return '<div class="note" style="margin-bottom:16px">Delivery runs through your backend automation, not from here. This list is read-only, so staff can spot a recipient email reused across different accounts.</div>' +
+      table(['Member', 'Brand', 'Sent to', 'Placed', 'Paid', 'Status'], all.map(function (g) {
+        var warn = byEmail(g.email, g.userId).length ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ also received another member\'s gift card</div>' : '';
+        return '<tr><td>' + esc(M.nameOf(g.userId)) + '</td><td>' + esc(g.brandName) + ' · ' + money(g.amount) + '</td><td>' + esc(g.email) + warn + '</td><td>' + dt(g.createdAt) + '</td><td class="num"><strong>' + money(g.payAmount) + '</strong></td>' +
+          '<td><span class="badge badge--' + (g.status === 'DELIVERED' ? 'ok' : g.status === 'FAILED' || g.status === 'REFUNDED' ? 'danger' : 'warn') + '">' + esc(g.status) + '</span></td></tr>';
+      }), 'No gift card orders yet.');
   };
 
   /* ---------------- revenue ---------------- */
