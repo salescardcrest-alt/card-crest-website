@@ -147,9 +147,21 @@
         '<td style="white-space:nowrap; text-align:right"><button class="btn btn--primary btn--xs" data-cb="confirmed" data-id="' + t.id + '">Confirm</button> ' +
         '<button class="btn btn--danger btn--xs" data-cb="rejected" data-id="' + t.id + '">Reject</button></td></tr>';
     });
+    // Flags a possible money-mule / multi-account pattern: the same UPI ID or bank account already paid
+    // out to, or asked for by, a different member. Reviewing one row at a time, a staff member would
+    // otherwise have no way to notice this across hundreds of past redemptions.
+    function destKey(s) { return (s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    var usersByDest = {};
+    S.get('redemptions').forEach(function (r) {
+      var k = destKey(r.destination);
+      if (!k) return;
+      (usersByDest[k] = usersByDest[k] || {})[r.userId] = true;
+    });
     var rdRows = c.redemptions.map(function (r) {
+      var others = Object.keys(usersByDest[destKey(r.destination)] || {}).filter(function (u) { return u !== r.userId; });
+      var warn = others.length ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ also used by ' + others.length + ' other account' + (others.length > 1 ? 's' : '') + '</div>' : '';
       return '<tr><td class="mono small">' + esc(r.ref) + '</td><td>' + esc(userName(r.userId)) + '</td><td class="muted">' + ago(r.createdAt) + '</td>' +
-        '<td>' + esc(r.method) + '<div class="small muted">' + esc(r.destination || '') + '</div></td><td class="num"><strong>' + money(r.amount) + '</strong></td><td>' + UI.statusBadge(r.status) + '</td>' +
+        '<td>' + esc(r.method) + '<div class="small muted">' + esc(r.destination || '') + '</div>' + warn + '</td><td class="num"><strong>' + money(r.amount) + '</strong></td><td>' + UI.statusBadge(r.status) + '</td>' +
         '<td style="white-space:nowrap; text-align:right"><button class="btn btn--primary btn--xs" data-rd="completed" data-id="' + r.id + '">Mark paid</button> ' +
         '<button class="btn btn--danger btn--xs" data-rd="rejected" data-id="' + r.id + '">Reject</button></td></tr>';
     });
