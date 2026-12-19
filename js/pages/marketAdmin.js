@@ -84,10 +84,17 @@
   /* ---------------- disputes ---------------- */
   MA.views['mk-disputes'] = function () {
     var list = M.disputes();
+    // ENTRY_DENIED auto-refunds the buyer in full and auto-penalises the cardholder's trust on the buyer's
+    // word alone, with no staff review -- it never reaches this list as "Open". A buyer repeating it across
+    // different cardholders is the one signal staff can still catch it on.
+    var deniedCounts = {};
+    list.forEach(function (x) { if (x.reason === 'ENTRY_DENIED') deniedCounts[x.raisedBy] = (deniedCounts[x.raisedBy] || 0) + 1; });
     return '<p class="muted" style="margin-bottom:14px">Each decision moves money through the ledger. A refund returns the full escrow to the buyer, a release pays the cardholder, a split lets you choose what the buyer gets back.</p>' +
       table(['Request', 'Raised by', 'Reason', 'What they said', 'Status', ''], list.map(function (x) {
         var r = M.request(x.requestId);
-        return '<tr><td>' + (r ? '<a href="#/market/r/' + r.id + '"><strong>' + esc(title(r)) + '</strong></a><div class="small muted">' + money(r.feeSnapshot.total) + '</div>' : '—') + '</td><td>' + esc(M.nameOf(x.raisedBy)) + '</td><td>' + esc(String(x.reason).replace(/_/g, ' ').toLowerCase()) +
+        var n = deniedCounts[x.raisedBy] || 0;
+        var warn = x.reason === 'ENTRY_DENIED' && n >= 2 ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ claimed entry denied ' + n + ' times</div>' : '';
+        return '<tr><td>' + (r ? '<a href="#/market/r/' + r.id + '"><strong>' + esc(title(r)) + '</strong></a><div class="small muted">' + money(r.feeSnapshot.total) + '</div>' : '—') + '</td><td>' + esc(M.nameOf(x.raisedBy)) + warn + '</td><td>' + esc(String(x.reason).replace(/_/g, ' ').toLowerCase()) +
           '</td><td style="max-width:280px">' + esc(x.note) + '</td><td>' + (x.status === 'OPEN' ? '<span class="badge badge--danger">Open</span>' : '<span class="badge badge--ok">' + esc(String(x.resolution || 'resolved').toLowerCase()) + '</span>') +
           '</td><td style="text-align:right">' + (x.status === 'OPEN' ? '<button class="btn btn--primary btn--xs" data-dsp="' + x.id + '">Decide</button>' : '') + '</td></tr>';
       }), 'No disputes.');
