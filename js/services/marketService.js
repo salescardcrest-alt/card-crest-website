@@ -804,6 +804,41 @@
   /* replays a payload to the webhook (used by tests and the local helper) */
   Market.webhook = function (body, signature) { return wrap(function () { return L.webhook(null, { body: body, signature: signature }); }); };
 
+  /* Real checkout: ask create-order for a Razorpay order (amount always comes from the database,
+     never from this page), then open Razorpay's own Checkout. Success here only means Razorpay took
+     the money -- the request/top-up only becomes paid once the razorpay-webhook Edge Function verifies
+     it server-side (the same webhook the Android app's payments use), so the UI should treat a resolved
+     promise as "payment accepted, confirming" rather than "paid" until Market.load() shows it that way. */
+  Market.payReal = function (id, purpose) {
+    if (!sb) return Promise.resolve({ ok: false, error: 'Payments need Supabase configured.' });
+    var cfg = w.CC_CONFIG || {};
+    return sb.auth.getSession().then(function (s) {
+      var token = (s.data && s.data.session && s.data.session.access_token) || cfg.SUPABASE_ANON_KEY;
+      return fetch(cfg.SUPABASE_URL + '/functions/v1/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: cfg.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ kind: 'request', id: id, purpose: purpose || 'ORDER' })
+      }).then(function (r) { return r.json(); }).then(function (order) {
+        if (!order.ok) return { ok: false, error: friendly(order.error || 'Could not start the payment. Try again.') };
+        if (!w.Razorpay) return { ok: false, error: 'Payment gateway failed to load. Check your connection and try again.' };
+        return new Promise(function (resolve) {
+          var settled = false;
+          var rzp = new w.Razorpay({
+            key: order.keyId, amount: Math.round(order.amount * 100), currency: 'INR', order_id: order.orderId, name: 'Card Crest',
+            theme: { color: '#17a06a' },
+            handler: function () { settled = true; resolve({ ok: true }); },
+            modal: { ondismiss: function () { if (!settled) resolve({ ok: false, error: 'Payment cancelled.' }); } }
+          });
+          rzp.on('payment.failed', function (resp) {
+            settled = true;
+            resolve({ ok: false, error: (resp && resp.error && resp.error.description) || 'Payment failed.' });
+          });
+          rzp.open();
+        });
+      });
+    });
+  };
+
   /* ---------- reads ---------- */
   Market.fees = function () { return col('mkFees'); };
   Market.fee = function (module, subtype) { return Core.feeFor(col('mkFees'), module, subtype); };

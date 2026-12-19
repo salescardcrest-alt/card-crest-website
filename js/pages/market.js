@@ -195,27 +195,20 @@
     var amount = opts.amount !== undefined ? opts.amount : req.feeSnapshot.total;
     UI.modal({
       title: opts.topup ? 'Top up escrow' : 'Pay into escrow',
-      body: '<div class="note note--warn" style="margin-bottom:14px"><strong>Test checkout.</strong> No card details are asked for and no money moves.</div>' +
-        '<div class="spread" style="margin-bottom:6px"><span class="muted">' + esc(titleOf(req)) + '</span><strong style="font-size:1.4rem">' + money(amount) + '</strong></div>' +
+      body: '<div class="spread" style="margin-bottom:6px"><span class="muted">' + esc(titleOf(req)) + '</span><strong style="font-size:1.4rem">' + money(amount) + '</strong></div>' +
         '<p class="muted small">Your payment is held in escrow. The cardholder is paid only after you confirm, and you are refunded in full if nobody picks it up or the request fails.</p>' +
         '<p class="err" id="payErr" style="color:var(--danger); font-size:.85rem; display:none"></p>',
       foot: '<button class="btn btn--ghost" data-x>' + (opts.topup ? 'Not now' : 'Pay later') + '</button>' +
-        '<button class="btn btn--danger" data-fail>Simulate failed payment</button>' +
-        '<button class="btn btn--primary" data-ok>Pay ' + money(amount) + ' (test)</button>',
+        '<button class="btn btn--primary" data-ok>Pay ' + money(amount) + '</button>',
       onMount: function (m) {
-        function go(outcome, btn) {
-          busy(btn, true);
-          M.pay(req.id, outcome, opts.topup ? 'TOPUP' : 'ORDER').then(function (r) {
+        m.querySelector('[data-ok]').onclick = function () {
+          var btn = this; busy(btn, true);
+          M.payReal(req.id, opts.topup ? 'TOPUP' : 'ORDER').then(function (r) {
             if (!r.ok) { var e = m.querySelector('#payErr'); e.textContent = r.error; e.style.display = 'block'; busy(btn, false); return; }
-            if (outcome === 'fail') {
-              var e2 = m.querySelector('#payErr'); e2.textContent = 'The test payment failed. Nothing was charged. You can try again.'; e2.style.display = 'block'; busy(btn, false); return;
-            }
-            UI.closeModal(); UI.toast(opts.topup ? 'Top-up received' : 'Payment received and held in escrow');
+            UI.closeModal(); UI.toast(opts.topup ? 'Top-up received, confirming shortly' : 'Payment received, confirming shortly');
             if (opts.done) opts.done(); else w.CC.Router.go('#/market/r/' + req.id);
           });
-        }
-        m.querySelector('[data-ok]').onclick = function () { go('success', this); };
-        m.querySelector('[data-fail]').onclick = function () { go('fail', this); };
+        };
         m.addEventListener('click', function (e) { if (e.target.closest('[data-x]') && !opts.topup && !opts.done) w.CC.Router.go('#/market/r/' + req.id); });
       }
     });
