@@ -28,6 +28,16 @@
   var KEY_LABEL = { 'LOUNGE / DOMESTIC': 'Lounge · Domestic', 'LOUNGE / INTERNATIONAL': 'Lounge · International', 'MOVIE / BOGO': 'Movie · Buy one get one',
     'MOVIE / FLAT_500_OFF_2_SEATS': 'Movie · ₹500 off on 2 seats', ORDER: 'Order & Earn (old)', PAY: 'Order & Earn' };
   function keyLabel(k) { return KEY_LABEL[k] || k; }
+
+  // Flags when the same value (PAN, UPI ID, bank account, payout destination) shows up on more than one
+  // member's row -- the strongest signal of one person running several accounts, since each of those should
+  // map to exactly one real person. `rows` is [{key, owner}]; returns a function(key, owner) -> other owners.
+  function dupIndex(rows) {
+    function norm(s) { return (s || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    var byKey = {};
+    rows.forEach(function (r) { var k = norm(r.key); if (!k) return; (byKey[k] = byKey[k] || {})[r.owner] = true; });
+    return function (key, owner) { return Object.keys(byKey[norm(key)] || {}).filter(function (o) { return o !== owner; }); };
+  }
   function stat(k, v, sub) { return '<div class="stat"><span class="stat__k">' + k + '</span><span class="stat__v">' + v + '</span><span class="stat__sub">' + sub + '</span></div>'; }
 
   /* ---------------- requests ---------------- */
@@ -90,8 +100,16 @@
 
   /* ---------------- KYC ---------------- */
   MA.views['mk-kyc'] = function () {
-    return table(['Member', 'Name on PAN', 'PAN', 'Payout to', 'Status', ''], M.kycAll().filter(function (k) { return k.userId !== M.DEMO_HOLDER; }).map(function (k) {
-      return '<tr><td>' + esc(M.nameOf(k.userId)) + '</td><td>' + esc(k.legalName) + '</td><td class="mono">' + esc(k.pan) + '</td><td>' + (k.upi ? esc(k.upi) : 'A/c ' + esc(k.account) + ' · ' + esc(k.ifsc)) + '</td>' +
+    var all = M.kycAll().filter(function (k) { return k.userId !== M.DEMO_HOLDER; });
+    var byPan = dupIndex(all.map(function (k) { return { key: k.pan, owner: k.userId }; }));
+    var byUpi = dupIndex(all.map(function (k) { return { key: k.upi, owner: k.userId }; }));
+    var byAcct = dupIndex(all.map(function (k) { return { key: k.account, owner: k.userId }; }));
+    return table(['Member', 'Name on PAN', 'PAN', 'Payout to', 'Status', ''], all.map(function (k) {
+      var warn = byPan(k.pan, k.userId).length ? 'Same PAN as another member' :
+        byUpi(k.upi, k.userId).length ? 'Same UPI ID as another member' :
+        byAcct(k.account, k.userId).length ? 'Same bank account as another member' : '';
+      return '<tr><td>' + esc(M.nameOf(k.userId)) + '</td><td>' + esc(k.legalName) + '</td><td class="mono">' + esc(k.pan) + '</td><td>' + (k.upi ? esc(k.upi) : 'A/c ' + esc(k.account) + ' · ' + esc(k.ifsc)) +
+        (warn ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ ' + warn + '</div>' : '') + '</td>' +
         '<td><span class="badge badge--' + (k.status === 'APPROVED' ? 'ok' : k.status === 'REJECTED' ? 'danger' : 'warn') + '">' + k.status.charAt(0) + k.status.slice(1).toLowerCase() + '</span></td>' +
         '<td style="text-align:right; white-space:nowrap">' + (k.status !== 'APPROVED' ? '<button class="btn btn--primary btn--xs" data-kyc="' + k.id + '" data-s="APPROVED">Approve</button> ' : '') +
         (k.status !== 'REJECTED' ? '<button class="btn btn--danger btn--xs" data-kyc="' + k.id + '" data-s="REJECTED">Reject</button>' : '') + '</td></tr>';
@@ -193,9 +211,12 @@
   }
   /* ---------------- payouts ---------------- */
   MA.views['mk-payouts'] = function () {
+    var all = M.payouts();
+    var byDest = dupIndex(all.map(function (p) { return { key: p.destination, owner: p.userId }; }));
     return '<div class="note" style="margin-bottom:16px">Test mode: marking a payout as paid writes the ledger entry but sends no real money. Live payouts go through the gateway’s payout API.</div>' +
-      table(['Member', 'To', 'Requested', 'Status', 'Amount', ''], M.payouts().map(function (p) {
-        return '<tr><td>' + esc(M.nameOf(p.userId)) + '</td><td>' + esc(p.destination) + '</td><td>' + dt(p.createdAt) + '</td><td><span class="badge badge--' + (p.status === 'PAID' ? 'ok' : p.status === 'REJECTED' ? 'danger' : 'warn') + '">' + p.status.charAt(0) + p.status.slice(1).toLowerCase() + '</span>' + (p.ref ? '<div class="small muted">' + esc(p.ref) + '</div>' : '') + '</td><td class="num"><strong>' + money(p.amount) + '</strong></td>' +
+      table(['Member', 'To', 'Requested', 'Status', 'Amount', ''], all.map(function (p) {
+        var warn = byDest(p.destination, p.userId).length ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ also used by another member</div>' : '';
+        return '<tr><td>' + esc(M.nameOf(p.userId)) + '</td><td>' + esc(p.destination) + warn + '</td><td>' + dt(p.createdAt) + '</td><td><span class="badge badge--' + (p.status === 'PAID' ? 'ok' : p.status === 'REJECTED' ? 'danger' : 'warn') + '">' + p.status.charAt(0) + p.status.slice(1).toLowerCase() + '</span>' + (p.ref ? '<div class="small muted">' + esc(p.ref) + '</div>' : '') + '</td><td class="num"><strong>' + money(p.amount) + '</strong></td>' +
           '<td style="text-align:right; white-space:nowrap">' + (p.status === 'REQUESTED' ? '<button class="btn btn--primary btn--xs" data-pay="' + p.id + '">Mark paid</button> <button class="btn btn--danger btn--xs" data-pay-no="' + p.id + '">Reject</button>' : '') + '</td></tr>';
       }), 'No payouts requested.');
   };
