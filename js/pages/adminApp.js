@@ -323,10 +323,20 @@
     sb().from('cashback_claims').select('*').order('created_at', { ascending: false }).limit(300).then(function (r) {
       var body = box.querySelector('[data-aa-body]');
       if (r.error) { body.outerHTML = '<div class="note note--warn">' + esc(missing(r.error, 'supabase/11_cashback_claims.sql')) + '</div>'; return; }
+      // Flags when the same store + order ID was also claimed by a different member -- one real order
+      // claimed under several accounts, the same signal already flagged for redemptions, KYC and payouts.
+      var byOrder = {};
+      r.data.forEach(function (c) {
+        var k = (c.store_id + '|' + c.order_id).trim().toUpperCase();
+        (byOrder[k] = byOrder[k] || {})[c.user_id] = true;
+      });
       var rows = r.data.map(function (c) {
         var st = w.CC.Offers.store(c.store_id);
+        var k = (c.store_id + '|' + c.order_id).trim().toUpperCase();
+        var others = Object.keys(byOrder[k] || {}).filter(function (u) { return u !== c.user_id; });
+        var warn = others.length ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ also claimed by another member</div>' : '';
         return '<tr data-cl="' + esc(c.id) + '"><td><strong>' + esc(who(c.user_id)) + '</strong><div class="small muted">' + UI.date(c.created_at) + '</div></td>' +
-          '<td>' + esc(st ? st.name : c.store_id) + '<div class="small mono muted">' + esc(c.order_id) + '</div></td><td class="muted" style="white-space:nowrap">' + esc(c.order_date) + '</td>' +
+          '<td>' + esc(st ? st.name : c.store_id) + '<div class="small mono muted">' + esc(c.order_id) + '</div>' + warn + '</td><td class="muted" style="white-space:nowrap">' + esc(c.order_date) + '</td>' +
           '<td class="num">' + UI.money(c.amount) + '</td><td style="max-width:220px">' + esc(c.note || '') + (c.invoice_path ? '<div><a href="#" data-cl-inv="' + esc(c.invoice_path) + '">View invoice</a></div>' : '') + '</td>' +
           '<td><select data-cl-status style="height:36px; width:auto">' + opts(CLAIM_STATUS, c.status) + '</select></td>' +
           '<td><input data-cl-reply value="' + esc(c.reply || '') + '" maxlength="300" placeholder="Reply to the member" style="height:36px; min-width:180px"></td>' +
