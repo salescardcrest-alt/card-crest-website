@@ -245,18 +245,18 @@
 
   /* ---------- airports ---------- */
   Core.AIRPORTS = [
-    { code: 'DEL', name: 'Delhi (Indira Gandhi)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC'], T3: ['DOMESTIC', 'INTERNATIONAL'] } },
-    { code: 'BOM', name: 'Mumbai (Chhatrapati Shivaji)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC', 'INTERNATIONAL'] } },
+    { code: 'DEL', name: 'Delhi (Indira Gandhi)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC'], T3: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.plazapremiumlounge.com' },
+    { code: 'BOM', name: 'Mumbai (Chhatrapati Shivaji)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.adanione.com/csmia-mumbai-airport/lounges' },
     { code: 'BLR', name: 'Bengaluru (Kempegowda)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC', 'INTERNATIONAL'] } },
-    { code: 'HYD', name: 'Hyderabad (Rajiv Gandhi)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
+    { code: 'HYD', name: 'Hyderabad (Rajiv Gandhi)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.loungepair.com/guides/hyderabad-airport-lounges-guide/' },
     { code: 'MAA', name: 'Chennai', terminals: { T1: ['DOMESTIC'], T2: ['INTERNATIONAL'], T4: ['DOMESTIC'] } },
     { code: 'CCU', name: 'Kolkata (Netaji Subhas)', terminals: { T2: ['DOMESTIC', 'INTERNATIONAL'] } },
-    { code: 'AMD', name: 'Ahmedabad (Sardar Vallabhbhai Patel)', terminals: { T1: ['DOMESTIC'], T2: ['INTERNATIONAL'] } },
+    { code: 'AMD', name: 'Ahmedabad (Sardar Vallabhbhai Patel)', terminals: { T1: ['DOMESTIC'], T2: ['INTERNATIONAL'] }, bookingUrl: 'https://www.adanione.com/svpia-ahmedabad-airport/services/lounge' },
     { code: 'PNQ', name: 'Pune', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'COK', name: 'Kochi', terminals: { T3: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'GOI', name: 'Goa (Dabolim)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'GOX', name: 'Goa (Mopa, Manohar International)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
-    { code: 'JAI', name: 'Jaipur', terminals: { T2: ['DOMESTIC', 'INTERNATIONAL'] } },
+    { code: 'JAI', name: 'Jaipur', terminals: { T2: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.adanione.com/jaipur-airport/lounges' },
     { code: 'LKO', name: 'Lucknow (Chaudhary Charan Singh)', terminals: { T3: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'TRV', name: 'Thiruvananthapuram', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'CCJ', name: 'Kozhikode (Calicut)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] } },
@@ -403,10 +403,12 @@
   Core.airport = function (code) {
     return Core.AIRPORTS.concat(Core.INTL_AIRPORTS).filter(function (a) { return a.code === code; })[0] || null;
   };
-  /* Domestic lounges are at Indian airports. International lounges are at every airport outside India. */
+  /* Domestic lounges are at Indian airports -- and only ones whose lounge can actually be pre-booked
+     online, since a cardholder who accepts needs somewhere real to go book the visit. International
+     lounges are at every airport outside India (no booking-link data for those yet). */
   Core.airportsFor = function (type) {
     return type === 'INTERNATIONAL' ? Core.INTL_AIRPORTS : Core.AIRPORTS.filter(function (a) {
-      return Object.keys(a.terminals).some(function (t) { return a.terminals[t].indexOf('DOMESTIC') > -1; });
+      return a.bookingUrl && Object.keys(a.terminals).some(function (t) { return a.terminals[t].indexOf('DOMESTIC') > -1; });
     });
   };
   /* Terminals to pick from. Abroad the buyer types the terminal, so the list is empty. */

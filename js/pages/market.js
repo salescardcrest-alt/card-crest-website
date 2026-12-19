@@ -796,7 +796,7 @@
   function actionBox(r, u, root) {
     var isBuyer = r.buyerId === u.id, isHolder = r.cardholderId === u.id, s = r.feeSnapshot, h = '', xd = r.details || {};
     if (isBuyer) {
-      if (r.status === 'CREATED') h = '<p class="muted">Pay into escrow so cardholders can see your request.</p><button class="btn btn--primary btn--block" data-act="pay">Pay ' + money(s.total) + ' (test)</button><button class="btn btn--ghost btn--block" style="margin-top:8px" data-act="cancel">Cancel request</button>';
+      if (r.status === 'CREATED') h = '<p class="muted">Pay into escrow so cardholders can see your request.</p><button class="btn btn--primary btn--block" data-act="pay">Pay ' + money(s.total) + '</button><button class="btn btn--ghost btn--block" style="margin-top:8px" data-act="cancel">Cancel request</button>';
       else if (r.status === 'PAID') h = '<p class="muted">Waiting for a cardholder. Open for <strong>' + left(r.acceptBy) + '</strong>. If nobody accepts, you are refunded automatically.</p><button class="btn btn--ghost btn--block" data-act="cancel">Cancel and refund</button>';
       else if (r.status === 'ACCEPTED') h = '<p class="muted">The cardholder is on it and has until <strong>' + dt(Core.holdDeadline(r)) + '</strong> to upload proof. If they miss it you are refunded.</p><button class="btn btn--ghost btn--block" data-act="dispute">Raise a dispute</button>';
       else if (r.status === 'FULFILLED') {
@@ -819,6 +819,10 @@
         if (r.module === 'PAY' && xd.payUrl) h = '<div class="note" style="margin-bottom:14px"><strong>Final payment page</strong><div class="small" style="margin:6px 0 10px">Pay exactly <strong>' + money(s.reimbursement) + '</strong> here with your own card. The link was added automatically when you accepted.</div>' +
           '<a class="btn btn--primary btn--block" href="' + esc(openable(xd.payUrl)) + '" target="_blank" rel="noopener noreferrer">Open the final payment page</a>' +
           '<button type="button" class="btn btn--ghost btn--block" style="margin-top:8px" data-copy-pay="' + esc(xd.payUrl) + '">Copy link</button></div>' + h;
+        if (r.module === 'LOUNGE' && xd.type !== 'INTERNATIONAL') {
+          var port = Core.airport(xd.airport);
+          if (port && port.bookingUrl) h = '<a class="btn btn--primary btn--block" style="margin-bottom:12px" href="' + esc(port.bookingUrl) + '" target="_blank" rel="noopener noreferrer">Book the lounge</a><p class="muted small" style="margin:-4px 0 14px">Opens the lounge\u2019s own booking page. Come back here once it\u2019s booked.</p>' + h;
+        }
       } else if (r.status === 'FULFILLED') h = '<p class="muted">Proof sent. Waiting for the buyer to confirm' + (r.topupDue > 0 ? ' (they need to top up ' + money(r.topupDue) + ' first)' : '') + '. It confirms by itself at <strong>' + dt(r.autoConfirmAt) + '</strong>.</p>';
       else if (r.status === 'CONFIRMED') h = '<p class="muted">Confirmed. Your payment is released at <strong>' + dt(r.settleAt) + '</strong>.</p>';
       else if (r.status === 'DISPUTED') h = '<p class="muted">The buyer raised a dispute. Reply in the chat and support will decide.</p>';
