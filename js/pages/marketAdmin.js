@@ -55,6 +55,15 @@
     var open = all.filter(function (r) { return ['PAID', 'ACCEPTED', 'FULFILLED', 'CONFIRMED', 'DISPUTED'].indexOf(r.status) > -1; });
     var escrow = M.balance('escrow');
     var refCounts = refDupCounts(all);
+    // Settling with the same counterparty again and again is how two colluding accounts cheaply farm trust:
+    // every SETTLED request rates both sides and feeds the trust score and jobs_done (the "verified
+    // cardholder" badge), with no limit on how many times the same pair can do this to each other.
+    var pairCounts = {};
+    all.forEach(function (r) {
+      if (r.status !== 'SETTLED' || !r.cardholderId) return;
+      var k = r.buyerId + '|' + r.cardholderId;
+      pairCounts[k] = (pairCounts[k] || 0) + 1;
+    });
     return '<div class="grid g-4" style="margin-bottom:22px">' +
       stat('Requests', all.length, (by.SETTLED || 0) + ' completed') +
       stat('In progress', open.length, (by.PAID || 0) + ' waiting for a cardholder') +
@@ -64,6 +73,8 @@
       table(['Request', 'Buyer', 'Cardholder', 'Status', 'Total', 'Created', ''], all.map(function (r) {
         var k = (r.ref || '').trim().toUpperCase();
         var warn = k && refCounts[k] > 1 ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ same reference as ' + (refCounts[k] - 1) + ' other request(s)</div>' : '';
+        var pk = r.cardholderId ? (r.buyerId + '|' + r.cardholderId) : null, pc = pk ? (pairCounts[pk] || 0) : 0;
+        if (pc >= 3) warn += '<div class="small" style="color:var(--danger,#c0392b)">⚠ this pair has settled ' + pc + ' requests together</div>';
         return '<tr><td><strong>' + esc(title(r)) + '</strong><div class="small muted">' + r.module + ' · ' + esc(String(r.id).slice(-8)) + '</div>' + warn + '</td><td>' + esc(M.nameOf(r.buyerId)) + '</td><td>' +
           (r.cardholderId ? esc(M.nameOf(r.cardholderId)) : '—') + '</td><td>' + badge(r.status) + '</td><td class="num">' + money(r.feeSnapshot.total) + '</td><td>' + dt(r.createdAt) +
           '</td><td style="text-align:right"><a class="btn btn--ghost btn--xs" href="#/market/r/' + r.id + '">Open</a></td></tr>';
