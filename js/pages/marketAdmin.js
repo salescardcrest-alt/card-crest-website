@@ -41,11 +41,20 @@
   function stat(k, v, sub) { return '<div class="stat"><span class="stat__k">' + k + '</span><span class="stat__v">' + v + '</span><span class="stat__sub">' + sub + '</span></div>'; }
 
   /* ---------------- requests ---------------- */
+  // A real lounge visit, booking or order should back exactly one request; the same proof reference on
+  // more than one request -- even under the same cardholder -- is the reused-proof pattern already flagged
+  // for cashback claims, just here it gates money release from escrow.
+  function refDupCounts(all) {
+    var counts = {};
+    all.forEach(function (r) { var k = (r.ref || '').trim().toUpperCase(); if (k) counts[k] = (counts[k] || 0) + 1; });
+    return counts;
+  }
   MA.views.market = function () {
     var all = M.all(), by = {};
     all.forEach(function (r) { by[r.status] = (by[r.status] || 0) + 1; });
     var open = all.filter(function (r) { return ['PAID', 'ACCEPTED', 'FULFILLED', 'CONFIRMED', 'DISPUTED'].indexOf(r.status) > -1; });
     var escrow = M.balance('escrow');
+    var refCounts = refDupCounts(all);
     return '<div class="grid g-4" style="margin-bottom:22px">' +
       stat('Requests', all.length, (by.SETTLED || 0) + ' completed') +
       stat('In progress', open.length, (by.PAID || 0) + ' waiting for a cardholder') +
@@ -53,7 +62,9 @@
       stat('Disputes open', M.disputes().filter(function (x) { return x.status === 'OPEN'; }).length, '<a href="#/admin/mk-disputes">Review</a>') + '</div>' +
       '<input data-filter placeholder="Search requests, people or status" style="margin-bottom:14px; max-width:360px">' +
       table(['Request', 'Buyer', 'Cardholder', 'Status', 'Total', 'Created', ''], all.map(function (r) {
-        return '<tr><td><strong>' + esc(title(r)) + '</strong><div class="small muted">' + r.module + ' · ' + esc(String(r.id).slice(-8)) + '</div></td><td>' + esc(M.nameOf(r.buyerId)) + '</td><td>' +
+        var k = (r.ref || '').trim().toUpperCase();
+        var warn = k && refCounts[k] > 1 ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ same reference as ' + (refCounts[k] - 1) + ' other request(s)</div>' : '';
+        return '<tr><td><strong>' + esc(title(r)) + '</strong><div class="small muted">' + r.module + ' · ' + esc(String(r.id).slice(-8)) + '</div>' + warn + '</td><td>' + esc(M.nameOf(r.buyerId)) + '</td><td>' +
           (r.cardholderId ? esc(M.nameOf(r.cardholderId)) : '—') + '</td><td>' + badge(r.status) + '</td><td class="num">' + money(r.feeSnapshot.total) + '</td><td>' + dt(r.createdAt) +
           '</td><td style="text-align:right"><a class="btn btn--ghost btn--xs" href="#/market/r/' + r.id + '">Open</a></td></tr>';
       }), 'No marketplace requests yet.');
@@ -74,9 +85,11 @@
   function decide(id) {
     var dsp = M.disputes().filter(function (x) { return x.id === id; })[0], r = M.request(dsp.requestId), held = M.balance('escrow');
     var reqHeld = M.ledgerFor(r.id).reduce(function (a, e) { return e.account === 'escrow' ? a + e.credit - e.debit : a; }, 0);
+    var refCounts = refDupCounts(M.all()), k = (r.ref || '').trim().toUpperCase();
+    var refWarn = k && refCounts[k] > 1 ? '<div class="note note--warn" style="margin:10px 0">⚠ This request\'s reference (' + esc(r.ref) + ') is also on ' + (refCounts[k] - 1) + ' other request(s) -- check before releasing funds.</div>' : '';
     UI.modal({
       title: 'Decide this dispute',
-      body: '<p class="muted">' + esc(title(r)) + ' · ' + money(reqHeld) + ' in escrow</p><div class="note" style="margin:10px 0">' + esc(dsp.note) + '</div>' +
+      body: '<p class="muted">' + esc(title(r)) + ' · ' + money(reqHeld) + ' in escrow</p>' + refWarn + '<div class="note" style="margin:10px 0">' + esc(dsp.note) + '</div>' +
         '<div class="stack"><label class="check"><input type="radio" name="o" value="REFUND" checked> Refund the buyer in full</label>' +
         '<label class="check"><input type="radio" name="o" value="RELEASE"> Release to the cardholder</label>' +
         '<label class="check"><input type="radio" name="o" value="PARTIAL"> Split: refund part to the buyer</label></div>' +
