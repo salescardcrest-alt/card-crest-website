@@ -31,6 +31,10 @@ update public.mk_airports set booking_url = case code
   when 'IXC' then 'https://lms.hoi.in'
   when 'ATQ' then 'https://lms.hoi.in'
   when 'BDQ' then 'https://lms.hoi.in'
+  when 'LKO' then 'https://www.adanione.com/ccsia-lucknow-airport/lounges'
+  when 'TRV' then 'https://www.adanione.com/thiruvananthapuram-airport/lounges'
+  when 'GAU' then 'https://www.adanione.com/lgbia-guwahati-airport/lounges'
+  when 'IXE' then 'https://mangaluru.adaniairports.com/en/airport-services/lounges'
   else null
 end
-where code in ('BOM', 'AMD', 'JAI', 'DEL', 'HYD', 'GOX', 'COK', 'IXC', 'ATQ', 'BDQ');
+where code in ('BOM', 'AMD', 'JAI', 'DEL', 'HYD', 'GOX', 'COK', 'IXC', 'ATQ', 'BDQ', 'LKO', 'TRV', 'GAU', 'IXE');
