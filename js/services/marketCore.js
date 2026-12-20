@@ -247,6 +247,7 @@
   Core.AIRPORTS = [
     { code: 'DEL', name: 'Delhi (Indira Gandhi)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC'], T3: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.plazapremiumlounge.com' },
     { code: 'BOM', name: 'Mumbai (Chhatrapati Shivaji)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.adanione.com/csmia-mumbai-airport/lounges' },
+    { code: 'NMI', name: 'Navi Mumbai International', terminals: { T1: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.adanione.com/nmia-navi-mumbai-airport/lounges' },
     { code: 'BLR', name: 'Bengaluru (Kempegowda)', terminals: { T1: ['DOMESTIC'], T2: ['DOMESTIC', 'INTERNATIONAL'] } },
     { code: 'HYD', name: 'Hyderabad (Rajiv Gandhi)', terminals: { Main: ['DOMESTIC', 'INTERNATIONAL'] }, bookingUrl: 'https://www.loungepair.com/guides/hyderabad-airport-lounges-guide/' },
     { code: 'MAA', name: 'Chennai', terminals: { T1: ['DOMESTIC'], T2: ['INTERNATIONAL'], T4: ['DOMESTIC'] } },

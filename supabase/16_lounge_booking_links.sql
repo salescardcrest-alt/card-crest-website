@@ -14,10 +14,11 @@
 
 alter table public.mk_airports add column if not exists booking_url text;
 
--- Vadodara is not in mk_airports yet (supabase/05_marketplace.sql); add it so its booking_url below
--- has an airport row to attach to. Leaves every other airport's row untouched.
+-- Vadodara and Navi Mumbai are not in mk_airports yet (supabase/05_marketplace.sql); add them so
+-- their booking_url below has an airport row to attach to. Leaves every other airport's row untouched.
 insert into public.mk_airports (code, name, terminals) values
-  ('BDQ', 'Vadodara', '{"Main":["DOMESTIC"]}')
+  ('BDQ', 'Vadodara', '{"Main":["DOMESTIC"]}'),
+  ('NMI', 'Navi Mumbai International', '{"T1":["DOMESTIC","INTERNATIONAL"]}')
 on conflict (code) do nothing;
 
 update public.mk_airports set booking_url = case code
@@ -35,6 +36,7 @@ update public.mk_airports set booking_url = case code
   when 'TRV' then 'https://www.adanione.com/thiruvananthapuram-airport/lounges'
   when 'GAU' then 'https://www.adanione.com/lgbia-guwahati-airport/lounges'
   when 'IXE' then 'https://mangaluru.adaniairports.com/en/airport-services/lounges'
+  when 'NMI' then 'https://www.adanione.com/nmia-navi-mumbai-airport/lounges'
   else null
 end
-where code in ('BOM', 'AMD', 'JAI', 'DEL', 'HYD', 'GOX', 'COK', 'IXC', 'ATQ', 'BDQ', 'LKO', 'TRV', 'GAU', 'IXE');
+where code in ('BOM', 'AMD', 'JAI', 'DEL', 'HYD', 'GOX', 'COK', 'IXC', 'ATQ', 'BDQ', 'LKO', 'TRV', 'GAU', 'IXE', 'NMI');
