@@ -47,7 +47,8 @@ site. A reset link whose domain does not match the sending domain (cardcrest.in)
 use to silently junk or drop mail, which is the most likely reason reset emails were not arriving even though
 sign-up confirmation emails were. `reset-password.html` fixes this by building the link from `{{ .SiteURL }}`
 instead, so it always points at whatever Site URL is set in Authentication → URL Configuration (should be
-`https://www.cardcrest.in/`).**
+`https://cardcrest.in/`, now that cardcrest.in — not www — is the canonical domain; add both to the Redirect URLs
+allow-list on the same settings page so links keep working during the switch).**
 
 The website's own code (`js/services/authService.js`) expects the link in exactly this form —
 `{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery` — so it can exchange the token for a session from any

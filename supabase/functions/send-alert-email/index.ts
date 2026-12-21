@@ -12,7 +12,7 @@
 //   SMTP_PASSWORD  the mailbox's own password, or an app-specific password if two-factor authentication is on
 //                  (set in Zoho Mail > Settings; never share it)
 //   WEBHOOK_SECRET any long random text; the same text goes in the webhook's "x-webhook-secret" header
-//   SITE_URL       https://www.cardcrest.in/
+//   SITE_URL       https://cardcrest.in/
 // Older setups that used GMAIL_USER / GMAIL_APP_PASSWORD still work (host defaults to smtp.gmail.com).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided to Edge Functions automatically.
 // The service-role key stays on the server: it is never put in the website or the app.

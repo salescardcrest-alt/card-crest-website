@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Card Crest sitemap.
+
+  This only lists "/" for now. The site is still hash-routed (js/router.js reads
+  location.hash, not location.pathname) -- visiting a clean URL like /cards directly,
+  with no "#", currently renders the homepage, not the cards page and not a 404. Listing
+  clean paths here before that's fixed would get them crawled and indexed with the wrong
+  content showing under each URL, which is worse than robots.txt pointing at a sitemap
+  with just one entry.
+
+  Once Step 1 (clean-URL / pathname-based routing) and Step 2 (prerendering) ship, this
+  file should be regenerated (ideally by the same GitHub Actions workflow that prerenders
+  each route) to list every public route from js/router.js: /cards, /cards/:id (one per
+  card), /compare, /eligibility, /calculator, /offers, /offers/:id, /stores, /stores/:id,
+  /rewards, /refer, /how-it-works, /help, /contact, /legal/:doc -- excluding everything
+  under /dashboard, /admin, /login, /signup, /profile, /market (account-only), matching
+  robots.txt's Disallow rules.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://cardcrest.in/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
