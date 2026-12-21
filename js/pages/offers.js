@@ -28,7 +28,7 @@
         '<span style="margin-left:auto">Ends in ' + offer.expiresInDays + ' days</span>' +
       '</div>' +
       '<div class="row" style="gap:8px">' +
-        '<a class="btn btn--ghost btn--sm" href="#/offers/' + offer.id + '" style="flex:1">Details</a>' +
+        '<a class="btn btn--ghost btn--sm" href="/offers/' + offer.id + '" style="flex:1">Details</a>' +
         '<button class="btn btn--primary btn--sm" data-activate="' + offer.id + '" style="flex:1">Activate</button>' +
       '</div></article>';
   }
@@ -36,7 +36,7 @@
   w.CC.Render.offerTile = offerTile;
 
   function storeTile(store) {
-    return '<a class="stile reveal" href="#/stores/' + store.id + '">' +
+    return '<a class="stile reveal" href="/stores/' + store.id + '">' +
       UI.logo(store) +
       '<div class="stile__name">' + UI.esc(store.name) + '</div>' +
       '<div class="stile__cb">Up to ' + UI.pct(store.cashback) + '</div>' +
@@ -140,7 +140,7 @@
         '<div class="grid g-3" id="offerGrid" style="margin-top:14px"></div>' +
 
         '<div class="section--tight"><div class="spread" style="margin-bottom:18px"><h2 class="h2">Popular stores</h2>' +
-        '<a class="btn btn--ghost btn--sm" href="#/stores">All stores</a></div>' +
+        '<a class="btn btn--ghost btn--sm" href="/stores">All stores</a></div>' +
         '<div class="grid g-4">' + O.stores().filter(function (s) { return s.popular; }).slice(0, 8).map(storeTile).join('') + '</div></div>' +
         '</div>',
       mount: function (root) {
@@ -154,7 +154,7 @@
             grid.style.gridTemplateColumns = '1fr';
             grid.innerHTML = UI.empty('No offers match that',
               'Try a broader category, or clear the search. New offers go live every week.',
-              'Show all offers', '#/offers');
+              'Show all offers', '/offers');
             return;
           }
           grid.style.gridTemplateColumns = '';
@@ -199,7 +199,7 @@
       title: offer.title + ' | Card Crest',
       desc: offer.title + ' at ' + store.name + ' with up to ' + offer.cashback + '% cashback through Card Crest.',
       html: '<div class="wrap section--tight" style="max-width:820px">' +
-        '<nav class="small muted" style="margin-bottom:18px"><a href="#/offers">Offers</a> / <a href="#/stores/' + store.id + '">' + UI.esc(store.name) + '</a></nav>' +
+        '<nav class="small muted" style="margin-bottom:18px"><a href="/offers">Offers</a> / <a href="/stores/' + store.id + '">' + UI.esc(store.name) + '</a></nav>' +
         '<div class="panel">' +
           '<div class="row" style="gap:16px; margin-bottom:20px">' + UI.logo(store) +
           '<div><div class="otile__brand" style="font-size:1.1rem">' + UI.esc(store.name) + '</div>' +
@@ -260,7 +260,7 @@
           count.textContent = list.length + (list.length === 1 ? ' store' : ' stores');
           if (!list.length) {
             grid.style.gridTemplateColumns = '1fr';
-            grid.innerHTML = UI.empty('No stores found', 'Try a different search term or category.', 'Show all stores', '#/stores');
+            grid.innerHTML = UI.empty('No stores found', 'Try a different search term or category.', 'Show all stores', '/stores');
             return;
           }
           grid.style.gridTemplateColumns = '';
@@ -298,7 +298,7 @@
       title: store.name + ' cashback and coupons | Card Crest',
       desc: 'Earn up to ' + store.cashback + '% cashback at ' + store.name + ' plus live coupon codes.',
       html: '<div class="wrap section--tight">' +
-        '<nav class="small muted" style="margin-bottom:18px"><a href="#/stores">Stores</a> / ' + UI.esc(store.name) + '</nav>' +
+        '<nav class="small muted" style="margin-bottom:18px"><a href="/stores">Stores</a> / ' + UI.esc(store.name) + '</nav>' +
         '<div class="store-hero" style="margin-bottom:28px">' + UI.logo(store) +
           '<div style="flex:1; min-width:220px"><h1 class="h1" style="font-size:1.9rem">' + UI.esc(store.name) + '</h1>' +
           '<p class="muted small" style="margin-top:4px">' + UI.esc(store.category) + ' &middot; ' + offers.length + ' live offers</p></div>' +

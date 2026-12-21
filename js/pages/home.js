@@ -11,16 +11,16 @@
   }
   /* the four things Card Crest is for, in the order they are shown everywhere on this page */
   var PRODUCTS = [
-    { key: 'lounge', name: 'Lounge Access', href: '#/market/new/lounge', cta: 'Get lounge access', price: '₹500 domestic · ₹1,000 international',
+    { key: 'lounge', name: 'Lounge Access', href: '/market/new/lounge', cta: 'Get lounge access', price: '₹500 domestic · ₹1,000 international',
       blurb: 'Walk into an airport lounge without holding the card that unlocks it.',
       icon: ico('<path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2v3.5L9 20v1.2l3-.8 3 .8V20l-1.5-1.5V15L21 17z"/>') },
-    { key: 'movie', name: 'Movie Tickets', href: '#/market/new/movie', cta: 'Book a movie offer', price: 'Buy 1 get 1 · ₹500 off on 2 seats',
+    { key: 'movie', name: 'Movie Tickets', href: '/market/new/movie', cta: 'Book a movie offer', price: 'Buy 1 get 1 · ₹500 off on 2 seats',
       blurb: 'Use a card that carries the movie offer and pay a lot less at the box office.',
       icon: ico('<circle cx="7.5" cy="6.5" r="4"/><circle cx="16" cy="6.5" r="4"/><rect x="2.5" y="11.5" width="14" height="9" rx="1.8"/><path d="M16.5 14.5 21.5 12v8l-5-2.5"/>') },
-    { key: 'pay', name: 'Pay & Earn', href: '#/market/pay-earn', cta: 'See open requests', price: 'Pay with your card, earn on every request',
+    { key: 'pay', name: 'Pay & Earn', href: '/market/pay-earn', cta: 'See open requests', price: 'Pay with your card, earn on every request',
       blurb: 'Open requests are waiting. Pay with your own card, get reimbursed and earn on top.',
       icon: ico('<rect x="2.5" y="6.5" width="19" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>') },
-    { key: 'order', name: 'Order & Earn', href: '#/market/new/order', cta: 'Start Order & Earn', price: 'Delivered to your door, at a discount',
+    { key: 'order', name: 'Order & Earn', href: '/market/new/order', cta: 'Start Order & Earn', price: 'Delivered to your door, at a discount',
       blurb: 'A cardholder places the order with their card offer and ships it to you.',
       icon: ico('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.4"/><path d="M9.6 9.2h4.8M9.6 11.4h4.8M10 9.2c3.2 0 3.2 4.4 0 4.4h-.4l3.4 2.2"/>') }
   ];
@@ -152,8 +152,8 @@
             '<h1 class="hx__h">Get More Value From <br><em class="hx__rot" id="hxRot"><b>Swipe</b></em></h1>' +
             '<p class="hx__lede">Unlock airport lounges, movie tickets, cashback, exclusive offers and more — with the cards you already own.</p>' +
             '<div class="hx__cta">' +
-              '<a class="hx__btn hx__btn--dark" href="#/market">Start Earning <span aria-hidden="true">↗</span></a>' +
-              '<a class="hx__btn hx__btn--light" href="#/how-it-works"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>See How It Works</a>' +
+              '<a class="hx__btn hx__btn--dark" href="/market">Start Earning <span aria-hidden="true">↗</span></a>' +
+              '<a class="hx__btn hx__btn--light" href="/how-it-works"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>See How It Works</a>' +
             '</div>' +
             '<div class="hx__trust">' +
               '<div><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14c2.8 0 4.5 1.8 4.5 4.6"/></svg><b>50K+</b><span>Users Earning</span></div>' +
@@ -188,12 +188,12 @@
             '<li><b>Pick a product</b><span>Lounge, movie, Pay &amp; Earn or Order &amp; Earn.</span></li>' +
             '<li><b>Pay into escrow</b><span>Your money is held, not handed over.</span></li>' +
             '<li><b>Confirm and save</b><span>Released only after you confirm.</span></li></ol>' +
-            '<a class="btn btn--primary" href="#/market">Get a benefit</a></div>' +
+            '<a class="btn btn--primary" href="/market">Get a benefit</a></div>' +
           '<div class="duo__c duo__c--dark reveal"><span class="duo__k">I have a card</span><ol>' +
             '<li><b>Add your card</b><span>Bank and variant only. Never the number.</span></li>' +
             '<li><b>Accept a request</b><span>See only what your card can fulfil.</span></li>' +
             '<li><b>Get paid</b><span>Reimbursement plus your earning, to your wallet.</span></li></ol>' +
-            '<a class="btn btn--soft" href="#/market/cards">Add my card</a></div>' +
+            '<a class="btn btn--soft" href="/market/cards">Add my card</a></div>' +
         '</div>' +
       '</div></section>' +
 
@@ -202,7 +202,7 @@
         '<div class="spread section__head"><div><div class="eyebrow">Also on Card Crest</div>' +
         '<h2 class="h1">Find the card that <em>returns the most</em></h2>' +
         '<p class="lede">' + C.all().length + ' cards scored on what they give back against what they cost.</p></div>' +
-        '<div class="row row--wrap"><a class="btn btn--primary" href="#/eligibility">Find my card</a><a class="btn btn--ghost" href="#/cards">Browse all cards</a></div></div>' +
+        '<div class="row row--wrap"><a class="btn btn--primary" href="/eligibility">Find my card</a><a class="btn btn--ghost" href="/cards">Browse all cards</a></div></div>' +
         '<div class="stage" id="heroStage" style="--step:' + (360 / ringCards.length) + 'deg">' +
           '<div class="stage__floor" aria-hidden="true"><i></i><i></i><i></i></div>' +
           '<div class="ring">' + ringCards.map(function (c, i) {
@@ -213,7 +213,7 @@
           '<div class="stage__info" aria-live="polite">' +
             '<div class="stage__bank"></div><div class="stage__name"></div>' +
             '<div class="stage__meta"><span class="stage__score"><b></b>/100 value score</span>' +
-            '<a class="stage__go" href="#/cards">View card →</a></div>' +
+            '<a class="stage__go" href="/cards">View card →</a></div>' +
           '</div>' +
           '<div class="stage__hint" aria-hidden="true">Drag to spin</div>' +
         '</div>' +
@@ -230,7 +230,7 @@
         '<div class="spread section__head"><div><div class="eyebrow">Card Value Score</div>' +
         '<h2 class="h1">The cards that <em>return the most</em></h2>' +
         '<p class="lede">Scored out of 100 on net return, fee efficiency, benefits, welcome value and how easily the points convert to rupees.</p></div>' +
-        '<a class="btn btn--ghost" href="#/cards">See all cards</a></div>' +
+        '<a class="btn btn--ghost" href="/cards">See all cards</a></div>' +
         '<div class="mkt__grid" id="homeTop">' + top.map(function (c) { return w.CC.Render.cardTile(c); }).join('') + '</div>' +
       '</div></section>' +
 
@@ -238,7 +238,7 @@
       '<section class="section section--mist"><div class="wrap">' +
         '<div class="spread section__head"><div><div class="eyebrow">Most looked at</div>' +
         '<h2 class="h1">Popular right now</h2></div>' +
-        '<a class="btn btn--ghost" href="#/compare">Compare cards</a></div>' +
+        '<a class="btn btn--ghost" href="/compare">Compare cards</a></div>' +
         '<div class="mkt__grid" id="homePop">' + popular.map(function (c) { return w.CC.Render.cardTile(c); }).join('') + '</div>' +
       '</div></section>' +
 
@@ -247,7 +247,7 @@
         '<div class="spread section__head"><div><div class="eyebrow">Cashback marketplace</div>' +
         '<h2 class="h1">Cashback <em>on top of</em> your card rewards</h2>' +
         '<p class="lede">Start your session from Card Crest and we track the purchase. What your card earns, you keep as well.</p></div>' +
-        '<a class="btn btn--ghost" href="#/offers">All offers</a></div>' +
+        '<a class="btn btn--ghost" href="/offers">All offers</a></div>' +
         '<div class="grid g-3" id="homeOffers">' + offers.map(w.CC.Render.offerTile).join('') + '</div>' +
         '<div class="grid g-4" style="margin-top:24px">' +
           O.stores().filter(function (s) { return s.popular; }).slice(0, 4).map(w.CC.Render.storeTile).join('') + '</div>' +
@@ -259,7 +259,7 @@
           '<div><div class="eyebrow">Card value calculator</div>' +
           '<h2 class="h1">Is the annual fee <em>actually worth it</em>?</h2>' +
           '<p class="lede" style="margin:16px 0 24px">Put in what you really spend each month. We work out the rewards, discount the points you cannot easily spend, add the benefits, subtract the fee, and show you what is left over.</p>' +
-          '<a class="btn btn--primary" href="#/calculator">Open the calculator</a></div>' +
+          '<a class="btn btn--primary" href="/calculator">Open the calculator</a></div>' +
           '<div class="panel">' +
             '<div class="spread" style="margin-bottom:18px"><div><div class="ctile__bank">' + UI.esc(C.bank(bestCard.bank).name) + '</div>' +
             '<h3 class="h3" style="font-size:1.15rem">' + UI.esc(bestCard.name) + '</h3></div>' +
@@ -291,7 +291,7 @@
         '<div class="spread row--wrap" style="gap:24px">' +
         '<div style="max-width:52ch"><h2 class="h1" style="color:#fff; margin-bottom:12px">Refer a friend, <em style="color:#8fd3b4">both earn ₹50</em></h2>' +
         '<p style="color:rgba(255,255,255,.78)">When a friend signs up with your code, the reward lands in your balance straight away.</p></div>' +
-        '<a class="btn btn--soft btn--lg" href="#/refer">Get my referral code</a></div></div>' +
+        '<a class="btn btn--soft btn--lg" href="/refer">Get my referral code</a></div></div>' +
       '</div></section>' +
 
       /* ---- trust ---- */
@@ -316,7 +316,7 @@
           return '<div class="accordion"><button class="accordion__q">' + f[0] + '</button>' +
             '<div class="accordion__a">' + UI.esc(f[1]) + '</div></div>';
         }).join('') +
-        '<div style="text-align:center; margin-top:26px"><a class="btn btn--ghost" href="#/help">Visit the help centre</a></div>' +
+        '<div style="text-align:center; margin-top:26px"><a class="btn btn--ghost" href="/help">Visit the help centre</a></div>' +
       '</div></section>' +
 
       /* ---- final CTA ---- */
@@ -324,8 +324,8 @@
         '<h2 class="h1">Find out what your <em>next card</em> is worth</h2>' +
         '<p class="lede" style="margin:14px auto 26px">Six questions, an estimated eligibility for every card, and a ranked shortlist built around how you actually spend.</p>' +
         '<div class="row" style="justify-content:center; flex-wrap:wrap">' +
-        '<a class="btn btn--primary btn--lg" href="#/eligibility">Check my eligibility</a>' +
-        '<a class="btn btn--ghost btn--lg" href="#/calculator">Try the calculator</a></div>' +
+        '<a class="btn btn--primary btn--lg" href="/eligibility">Check my eligibility</a>' +
+        '<a class="btn btn--ghost btn--lg" href="/calculator">Try the calculator</a></div>' +
       '</div></section>';
 
     return {

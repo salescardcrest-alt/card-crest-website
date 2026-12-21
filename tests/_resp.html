@@ -26,8 +26,8 @@ async function check(width, route) {
   await new Promise(function (r) { f.onload = r; });
   var win = f.contentWindow, t0 = Date.now();
   while (Date.now() - t0 < 6000) { try { if (win.CC && win.CC.Router && win.document.getElementById('view') && win.document.getElementById('view').children.length) break; } catch (e) {} await sleep(100); }
-  if (ADMIN) { try { win.CC.Store.set('session', 'u-000'); win.CC.App.paintAuth(); win.location.hash = '#/x'; await sleep(50); win.location.hash = route; } catch (e) {} }
-  else { try { if (win.CC.Store.get('session') !== 'u-001') { win.CC.Store.set('session', 'u-001'); win.CC.App.paintAuth(); win.location.hash = '#/x'; await sleep(50); win.location.hash = route; } } catch (e) {} }
+  if (ADMIN) { try { win.CC.Store.set('session', 'u-000'); win.CC.App.paintAuth(); win.CC.Router.refresh(); } catch (e) {} }
+  else { try { if (win.CC.Store.get('session') !== 'u-001') { win.CC.Store.set('session', 'u-001'); win.CC.App.paintAuth(); win.CC.Router.refresh(); } } catch (e) {} }
   await sleep(500);
   var d = win.document, de = d.documentElement, res = { width: width, route: route, over: 0, bad: [] };
   res.over = de.scrollWidth - de.clientWidth;

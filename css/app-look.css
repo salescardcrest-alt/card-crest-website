@@ -211,7 +211,7 @@ p,li{line-height:1.6}
   background:var(--surface); color:var(--ink); text-transform:none; transition:transform .09s ease, box-shadow .09s ease, border-color .15s}
 .dropdown__menu a:hover,.dropdown__menu button:hover{background:var(--surface); color:var(--ink); border-color:var(--ink) !important}
 .dropdown__menu a:active,.dropdown__menu button:active{transform:translate(2px,2px)}
-.dropdown__menu a[href="#/admin"]{border-color:var(--ink) !important}
+.dropdown__menu a[href="/admin"]{border-color:var(--ink) !important}
 .dropdown__menu #logoutBtn{margin-top:4px; background:var(--neo-face); color:var(--neo-ink); border-color:var(--neo-face) !important; text-transform:uppercase; letter-spacing:.12em; font-weight:800; font-size:.78rem;
   text-align:center; box-shadow:4px 4px 0 var(--neo-edge)}
 .dropdown__menu #logoutBtn:hover{background:var(--neo-face); color:var(--neo-ink); box-shadow:5px 5px 0 var(--neo-edge)}

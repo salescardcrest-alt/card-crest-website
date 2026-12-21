@@ -30,7 +30,7 @@ async function audit(width, route) {
   var win = f.contentWindow, t0 = Date.now();
   while (Date.now() - t0 < 6000) { try { if (win.CC && win.CC.Router && win.document.getElementById('view') && win.document.getElementById('view').children.length) break; } catch (e) {} await sleep(100); }
   var who = ADMIN ? 'u-000' : 'u-001';
-  try { if (win.CC.Store.get('session') !== who) { win.CC.Store.set('session', who); win.CC.App.paintAuth(); win.location.hash = '#/x'; await sleep(60); win.location.hash = route; } } catch (e) {}
+  try { if (win.CC.Store.get('session') !== who) { win.CC.Store.set('session', who); win.CC.App.paintAuth(); win.CC.Router.refresh(); } } catch (e) {}
   await sleep(700);
   var d = win.document, issues = [], seen = {};
   function add(kind, el, extra) {

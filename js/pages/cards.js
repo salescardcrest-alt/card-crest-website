@@ -45,8 +45,8 @@
             elig.label + '</strong> &middot; estimated</div>' : '') +
           (C.rewardFor(card) ? '<div class="ctile__reward"><span>Apply through Card Crest</span><b>Earn ' + UI.money(C.rewardFor(card)) + ' when approved</b></div>' : '') +
           '<div class="ctile__foot">' +
-            '<a class="btn btn--primary btn--sm" href="#/cards/' + card.id + '">View details</a>' +
-            '<a class="btn btn--ghost btn--sm" href="#/eligibility?card=' + card.id + '">Check eligibility</a>' +
+            '<a class="btn btn--primary btn--sm" href="/cards/' + card.id + '">View details</a>' +
+            '<a class="btn btn--ghost btn--sm" href="/eligibility?card=' + card.id + '">Check eligibility</a>' +
           '</div>' +
           (opts.noCompare ? '' :
           '<label class="cmp-check"><input type="checkbox" data-cmp="' + card.id + '"' +
@@ -65,7 +65,7 @@
       if (!list.length) { el.hidden = true; return; }
       el.hidden = false;
       el.innerHTML = '<span class="tray__t"><span>' + list.length + '</span> of 4 cards selected</span>' +
-        '<a class="btn btn--primary btn--sm" href="#/compare">Compare now</a>' +
+        '<a class="btn btn--primary btn--sm" href="/compare">Compare now</a>' +
         '<button class="btn btn--sm" style="color:#8fd3b4" data-clear>Clear</button>';
       el.querySelector('[data-clear]').onclick = function () {
         C.clearCompare();
@@ -104,7 +104,7 @@
     var html = '<div class="wrap section--tight">' +
       '<div class="section__head"><h1 class="h1">Credit cards, ranked by <em>what they return</em></h1>' +
       '<p class="lede">Every card is scored on the value it gives back against what it costs you. Filter by bank, fee or the benefit you actually want.</p></div>' +
-      '<a class="apply-banner" href="#/apply-earn"><div><strong>Apply & Earn: get paid when your card is approved</strong><span>' + C.partners().length + ' partner cards, with rewards up to ' + UI.money(Math.max.apply(null, C.partners().map(function (p) { return p.reward; }))) + ' in your wallet.</span></div><span class="btn btn--sm" style="background:#fff; color:var(--crest)">See the cards</span></a>' +
+      '<a class="apply-banner" href="/apply-earn"><div><strong>Apply & Earn: get paid when your card is approved</strong><span>' + C.partners().length + ' partner cards, with rewards up to ' + UI.money(Math.max.apply(null, C.partners().map(function (p) { return p.reward; }))) + ' in your wallet.</span></div><span class="btn btn--sm" style="background:#fff; color:var(--crest)">See the cards</span></a>' +
       '<div class="mkt">' +
         '<aside class="filters" id="filters">' +
           '<div class="spread" style="margin-bottom:16px">' +
@@ -174,7 +174,7 @@
             grid.style.gridTemplateColumns = '1fr';
             grid.innerHTML = UI.empty('No cards match those filters',
               'Try removing a filter or two — the benefit filters are strict, and asking for every benefit at once rules out most cards.',
-              'Reset filters', '#/cards');
+              'Reset filters', '/cards');
             pager.innerHTML = '';
             return;
           }
@@ -244,7 +244,7 @@
       var pb = C.bank(card.bank), pr = C.rewardFor(card);
       return {
         title: card.name + ' | Card Crest', desc: 'Apply for the ' + card.name + ' through Card Crest and earn a reward when it is approved.',
-        html: '<div class="wrap section--tight"><nav class="small muted" style="margin-bottom:18px"><a href="#/apply-earn">Apply &amp; Earn</a> / ' + UI.esc(card.name) + '</nav>' +
+        html: '<div class="wrap section--tight"><nav class="small muted" style="margin-bottom:18px"><a href="/apply-earn">Apply &amp; Earn</a> / ' + UI.esc(card.name) + '</nav>' +
           '<div class="detail"><div><div class="ctile__bank">' + UI.esc(pb ? pb.name : '') + '</div>' +
           '<h1 class="h1" style="margin:6px 0 12px">' + UI.esc(card.name) + '</h1>' +
           '<p class="lede" style="margin-bottom:20px">Apply on the bank&rsquo;s own site through Card Crest and earn a cash reward in your wallet when the bank approves the card.</p>' +
@@ -252,7 +252,7 @@
           '<div class="note" style="margin-top:18px"><strong>Fees and benefits.</strong> They are set by ' + UI.esc(pb ? pb.name : 'the bank') + ' and can change, so check the bank&rsquo;s page before you apply.</div></div>' +
           '<aside class="panel" style="align-self:start"><div style="margin-bottom:16px">' + UI.plastic(card) + '</div>' +
           '<button class="btn btn--primary btn--block" data-apply>Apply &amp; Earn ' + UI.money(pr) + '</button>' +
-          '<a class="btn btn--ghost btn--block" href="#/apply-earn" style="margin-top:10px">All Apply &amp; Earn cards</a></aside></div></div>',
+          '<a class="btn btn--ghost btn--block" href="/apply-earn" style="margin-top:10px">All Apply &amp; Earn cards</a></aside></div></div>',
         mount: function (root) {
           root.querySelector('[data-apply]').addEventListener('click', function () { w.CC.Render.applyForCard(card); });
         }
@@ -269,7 +269,7 @@
     }
 
     var html = '<div class="wrap section--tight">' +
-      '<nav class="small muted" style="margin-bottom:18px"><a href="#/cards">Credit cards</a> / ' + UI.esc(card.name) + '</nav>' +
+      '<nav class="small muted" style="margin-bottom:18px"><a href="/cards">Credit cards</a> / ' + UI.esc(card.name) + '</nav>' +
       '<div class="detail">' +
         '<div>' +
           '<div class="ctile__bank">' + UI.esc(bank ? bank.name : '') + '</div>' +
@@ -321,7 +321,7 @@
           '</div>' +
 
           '<h2 class="h2" style="margin-bottom:8px">How this score is built</h2>' +
-          '<p class="muted small" style="margin-bottom:16px">Scored against a reference profile of ₹40,000 a month across online, offline, dining, fuel and travel spend. Change the profile in the <a href="#/calculator">card value calculator</a> to see your own numbers.</p>' +
+          '<p class="muted small" style="margin-bottom:16px">Scored against a reference profile of ₹40,000 a month across online, offline, dining, fuel and travel spend. Change the profile in the <a href="/calculator">card value calculator</a> to see your own numbers.</p>' +
           '<div class="panel" style="margin-bottom:32px">' + sc.parts.map(function (p) {
             return '<div style="margin-bottom:14px"><div class="spread small" style="margin-bottom:6px">' +
               '<span>' + p.k + '</span><span class="mono">' + p.v.toFixed(1) + ' / ' + p.max + '</span></div>' +
@@ -352,7 +352,7 @@
             (elig ? '<div class="note" style="margin:16px 0">Your estimated eligibility: <strong>' + elig.label + '</strong> (' + elig.pct + '%). Based on the details in your profile.</div>' : '') +
             (C.rewardFor(card) ? '<div class="reward-box"><span>Apply through Card Crest and earn</span><b>' + UI.money(C.rewardFor(card)) + '</b><small>paid into your rewards wallet when the bank approves your application</small></div>' : '') +
             '<div class="stack" style="margin-top:18px">' +
-              '<a class="btn ' + (C.rewardFor(card) ? 'btn--ghost' : 'btn--primary') + ' btn--block" href="#/eligibility?card=' + card.id + '">Check my eligibility</a>' +
+              '<a class="btn ' + (C.rewardFor(card) ? 'btn--ghost' : 'btn--primary') + ' btn--block" href="/eligibility?card=' + card.id + '">Check my eligibility</a>' +
               '<button class="btn ' + (C.rewardFor(card) ? 'btn--primary' : 'btn--ghost') + ' btn--block" data-apply>' + (C.rewardFor(card) ? 'Apply &amp; Earn ' + UI.money(C.rewardFor(card)) : 'Apply for this card') + '</button>' +
               '<div class="row"><button class="btn btn--soft btn--sm" data-cmp-btn style="flex:1">Compare</button>' +
               '<button class="btn btn--soft btn--sm" data-save style="flex:1">' + (saved ? 'Saved' : 'Save card') + '</button></div>' +
@@ -403,7 +403,7 @@
           '<div class="section__head"><h1 class="h1">Compare cards</h1></div>' +
           UI.empty('Nothing to compare yet',
             'Pick up to four cards from the marketplace and they will line up here, side by side, on fees, rewards and benefits.',
-            'Browse credit cards', '#/cards') + '</div>'
+            'Browse credit cards', '/cards') + '</div>'
       };
     }
 
@@ -432,7 +432,7 @@
 
     var head = '<tr><th style="width:180px"></th>' + cards.map(function (c) {
       return '<th><div style="width:100px; margin-bottom:10px">' + UI.plastic(c, true) + '</div>' +
-        '<a href="#/cards/' + c.id + '" style="font-weight:600">' + UI.esc(c.name) + '</a><br>' +
+        '<a href="/cards/' + c.id + '" style="font-weight:600">' + UI.esc(c.name) + '</a><br>' +
         '<button class="btn btn--xs btn--link" data-rm="' + c.id + '">Remove</button></th>';
     }).join('') + '</tr>';
 
@@ -457,10 +457,10 @@
       html: '<div class="wrap section--tight">' +
         '<div class="spread section__head"><div><h1 class="h1">Comparing <em>' + cards.length + ' cards</em></h1>' +
         '<p class="lede">The strongest value in each row is highlighted. Fees and rewards are what the bank publishes; the value figures are our estimates.</p></div>' +
-        '<div class="row"><a class="btn btn--ghost btn--sm" href="#/cards">Add another</a>' +
+        '<div class="row"><a class="btn btn--ghost btn--sm" href="/cards">Add another</a>' +
         '<button class="btn btn--danger btn--sm" data-clear>Clear all</button></div></div>' +
         '<div class="panel panel--flush"><div class="tbl-wrap"><table class="cmp-tbl"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>' +
-        '<p class="small muted" style="margin-top:16px">Net annual value assumes ₹40,000 of monthly spend spread across categories. Your own numbers will differ — the <a href="#/calculator">calculator</a> lets you set them.</p>' +
+        '<p class="small muted" style="margin-top:16px">Net annual value assumes ₹40,000 of monthly spend spread across categories. Your own numbers will differ — the <a href="/calculator">calculator</a> lets you set them.</p>' +
         '</div>',
       mount: function (root) {
         root.querySelectorAll('[data-rm]').forEach(function (b) {
@@ -572,13 +572,13 @@
                     return '<li class="badge badge--grey">' + UI.esc(p) + '</li>';
                   }).join('') + '</ul></div>' +
                   '<div style="text-align:center">' + UI.gauge(r.score.total, false) + '</div></div>' +
-                  '<div class="row" style="margin-top:16px"><a class="btn btn--primary btn--sm" href="#/cards/' + r.card.id + '">View card</a>' +
+                  '<div class="row" style="margin-top:16px"><a class="btn btn--primary btn--sm" href="/cards/' + r.card.id + '">View card</a>' +
                   '<button class="btn btn--ghost btn--sm" data-cmp-add="' + r.card.id + '">Compare</button></div></div>';
               }).join('') : UI.empty('No confident matches yet',
                 'With the details given, none of the cards in our catalogue is a comfortable fit. Building a few months of credit history, or raising the income figure if it was understated, opens most of them up.',
-                'Browse all cards', '#/cards')) +
+                'Browse all cards', '/cards')) +
               '<div class="row" style="margin-top:20px"><button class="btn btn--ghost" data-back>Change my answers</button>' +
-              '<a class="btn btn--soft" href="#/calculator">Open the calculator</a></div>';
+              '<a class="btn btn--soft" href="/calculator">Open the calculator</a></div>';
           }
 
           // wiring
@@ -691,7 +691,7 @@
             '<div class="calc__line"><span class="k">Annual fee</span><span class="v">' + (v.fee ? '−' + UI.money(v.fee) : 'None') + '</span></div>' +
             '<div class="calc__net"><span class="k">Net annual value</span><span class="v" id="netV">' + UI.money(v.net) + '</span>' +
             '<span class="k">on ' + UI.money(v.spend) + ' of annual spend</span></div>' +
-            '<a class="btn btn--ghost btn--block" href="#/cards/' + card.id + '" style="margin-top:18px; background:var(--surface)">Open ' + UI.esc(card.name) + '</a>';
+            '<a class="btn btn--ghost btn--block" href="/cards/' + card.id + '" style="margin-top:18px; background:var(--surface)">Open ' + UI.esc(card.name) + '</a>';
 
           var netEl = out.querySelector('#netV');
           UI.countUp(netEl, v.net, function (n) { return UI.money(n); });

@@ -57,7 +57,7 @@
     S.update = function (colName, id, patch) {
       var row = update.apply(S, arguments);
       try {
-        if (WATCH[colName] && location.hash.indexOf('#/admin') === 0 && Auth.isAdmin()) {
+        if (WATCH[colName] && location.pathname.indexOf('/admin') === 0 && Auth.isAdmin()) {
           var keys = Object.keys(patch || {}).filter(function (k) { return k !== 'updatedAt'; });
           var what = patch && patch.status ? 'set to ' + patch.status : patch && 'active' in patch ? (patch.active ? 'enabled' : 'disabled') : 'edited (' + keys.join(', ') + ')';
           log(WATCH[colName], WATCH[colName] + ' ' + String(id).slice(-8) + ' ' + what);
@@ -87,14 +87,14 @@
     var sum = function (a, f) { return a.reduce(function (x, r) { return x + f(r); }, 0); };
     var cbAmt = sum(c.cashback, function (t) { return t.cashback; }), rdAmt = sum(c.redemptions, function (r) { return r.amount; });
     var queue = [
-      ['Cashback to confirm', c.cashback.length, money(cbAmt) + ' waiting', '#/admin/approvals'],
-      ['Redemption requests', c.redemptions.length, money(rdAmt) + ' to pay out', '#/admin/approvals'],
-      ['Referral rewards', c.referrals.length, 'waiting for approval', '#/admin/approvals'],
-      ['Card applications', c.apps.length, 'to review', '#/admin/applications'],
-      ['Support tickets', c.tickets.length, 'not resolved', '#/admin/support'],
-      ['Marketplace disputes', c.disputes.length, 'to decide', '#/admin/mk-disputes'],
-      ['Cardholder KYC', c.kyc.length, 'to verify', '#/admin/mk-kyc'],
-      ['Payout requests', c.payouts.length, money(sum(c.payouts, function (p) { return p.amount; })) + ' to send', '#/admin/mk-payouts']
+      ['Cashback to confirm', c.cashback.length, money(cbAmt) + ' waiting', '/admin/approvals'],
+      ['Redemption requests', c.redemptions.length, money(rdAmt) + ' to pay out', '/admin/approvals'],
+      ['Referral rewards', c.referrals.length, 'waiting for approval', '/admin/approvals'],
+      ['Card applications', c.apps.length, 'to review', '/admin/applications'],
+      ['Support tickets', c.tickets.length, 'not resolved', '/admin/support'],
+      ['Marketplace disputes', c.disputes.length, 'to decide', '/admin/mk-disputes'],
+      ['Cardholder KYC', c.kyc.length, 'to verify', '/admin/mk-kyc'],
+      ['Payout requests', c.payouts.length, money(sum(c.payouts, function (p) { return p.amount; })) + ' to send', '/admin/mk-payouts']
     ];
     var todo = queue.reduce(function (a, r) { return a + r[1]; }, 0);
 
@@ -116,7 +116,7 @@
     return '<div class="panel" style="margin-bottom:20px; background:linear-gradient(135deg,var(--crest),var(--leaf-g)); color:#fff; border:0">' +
         '<div class="spread" style="gap:14px; flex-wrap:wrap"><div><div style="opacity:.8; font-size:.8rem">Welcome back, ' + esc(me ? me.name.split(' ')[0] : 'team') + '</div>' +
         '<h3 class="h2" style="color:#fff; margin-top:2px">' + (todo ? todo + ' things need your attention' : 'You are all caught up') + '</h3></div>' +
-        '<a class="btn btn--sm" style="background:#fff; color:var(--crest)" href="#/admin/approvals">Open reward approvals</a></div></div>' +
+        '<a class="btn btn--sm" style="background:#fff; color:var(--crest)" href="/admin/approvals">Open reward approvals</a></div></div>' +
 
       '<div class="adm-queue">' + queue.map(function (q) {
         return '<a class="adm-q' + (q[1] ? ' has' : '') + '" href="' + q[3] + '"><span class="adm-q__n">' + q[1] + '</span><span class="adm-q__t"><strong>' + q[0] + '</strong><small>' + q[2] + '</small></span></a>';

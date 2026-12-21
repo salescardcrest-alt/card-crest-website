@@ -993,7 +993,7 @@
     try {
       if (!w.Notification || Notification.permission !== 'granted' || w.document.hasFocus()) return;
       var x = new Notification(n.title || 'Card Crest', { body: n.body || '', tag: String(n.type || n.id || 'cc'), icon: 'assets/logo-mark-64.png' });
-      x.onclick = function () { try { w.focus(); w.location.hash = '#/dashboard/notifications'; x.close(); } catch (e) {} };
+      x.onclick = function () { try { w.focus(); w.CC.Router.go('/dashboard/notifications'); x.close(); } catch (e) {} };
     } catch (e) {}
   }
   /* toast + sound + desktop alert for a new "request you can fulfil" */
@@ -1006,7 +1006,7 @@
     try {
       if (w.Notification && Notification.permission === 'granted') {
         var x = new Notification(n.title, { body: n.body, tag: n.type, icon: 'assets/logo-mark-64.png' });
-        x.onclick = function () { try { w.focus(); w.location.hash = '#/market/earn'; x.close(); } catch (e) {} };
+        x.onclick = function () { try { w.focus(); w.CC.Router.go('/market/earn'); x.close(); } catch (e) {} };
       }
     } catch (e) {}
   }
@@ -1034,8 +1034,8 @@
       w.CC.Sync.refresh(['referrals']).then(function () {
         if (sig() === before) return;                        // nothing new: leave the page alone
         w.dispatchEvent(new CustomEvent('cc:referrals'));
-        var h = w.location.hash || '';
-        if (/^#\/(refer|rewards|dashboard)/.test(h) && w.CC.Router && w.CC.Router.refresh) w.CC.Router.refresh();
+        var p = w.location.pathname || '';
+        if (/^\/(refer|rewards|dashboard)/.test(p) && w.CC.Router && w.CC.Router.refresh) w.CC.Router.refresh();
       });
     }, 250);
   }

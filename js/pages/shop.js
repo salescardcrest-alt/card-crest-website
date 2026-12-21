@@ -2,7 +2,7 @@
    Card Crest — pages/shop.js
    The shopping session: where the shopper stays while the store
    is open in its own tab. Follows the tracked order live.
-   Route: #/shop/:txnId
+   Route: /shop/:txnId
    ============================================================ */
 (function (w, d) {
   'use strict';
@@ -56,7 +56,7 @@
     if (!Auth.require()) return false;
     var u = Auth.current(), txn = CB.find(params.id);
     if (!txn || txn.userId !== u.id) {
-      return { title: 'Shopping session | Card Crest', html: '<div class="wrap section">' + UI.empty('Session not found', 'It may belong to another account.', 'Back to offers', '#/offers') + '</div>' };
+      return { title: 'Shopping session | Card Crest', html: '<div class="wrap section">' + UI.empty('Session not found', 'It may belong to another account.', 'Back to offers', '/offers') + '</div>' };
     }
     var store = O.store(txn.storeId) || { name: 'the store', id: txn.storeId, color: '#0e5c3c' };
     var url = CB.trackedUrl(txn);
@@ -94,7 +94,7 @@
       '<span id="shopStatus">' + UI.statusBadge(txn.status) + '</span></div>' +
       '<p class="muted">Your store is open in its own Card Crest shopping window beside this page. Finish shopping there, then come back here to follow your cashback.</p>' +
       '<div class="row row--wrap" style="gap:10px; margin:16px 0 4px"><button class="btn btn--primary" id="reopen">Open ' + UI.esc(store.name) + ' again</button>' +
-      '<a class="btn btn--ghost" href="#/dashboard/transactions">I am done, see my transactions</a></div></div>' +
+      '<a class="btn btn--ghost" href="/dashboard/transactions">I am done, see my transactions</a></div></div>' +
 
       '<div class="panel"><h2 class="h3" style="margin-bottom:14px">Where your cashback is</h2><div id="shopSteps">' + body(txn) + '</div></div>' +
       '<div class="panel"><h2 class="h3" style="margin-bottom:8px">Why the store opens on its own site</h2><p class="muted small">Shops such as Flipkart, Amazon, Myntra and PolicyBazaar do not allow themselves to be shown inside other websites, for the safety of your login and payment. So Card Crest hands you over to the store through your tracked link, and the tracking follows you there.</p></div>' +
@@ -149,7 +149,7 @@
     if (!Auth.require()) return false;
     var AP = w.CC.Applications, u = Auth.current(), app = AP.byId(params.id);
     if (!app || app.userId !== u.id) {
-      return { title: 'Application | Card Crest', html: '<div class="wrap section">' + UI.empty('Application not found', 'It may belong to another account.', 'Back to cards', '#/cards') + '</div>' };
+      return { title: 'Application | Card Crest', html: '<div class="wrap section">' + UI.empty('Application not found', 'It may belong to another account.', 'Back to cards', '/cards') + '</div>' };
     }
     var card = w.CC.Cards.byId(app.cardId), bank = card && w.CC.Cards.bank(card.bank), bankName = bank ? bank.name : 'the bank';
     var url = AP.trackedUrl(app), ref = AP.partnerRef(card ? card.bank : '');
@@ -180,7 +180,7 @@
       '<div class="panel"><div class="spread" style="gap:14px; flex-wrap:wrap; margin-bottom:6px"><h1 class="h2">Apply for ' + UI.esc(card ? card.name : 'this card') + '</h1><span>' + UI.statusBadge(app.status) + '</span></div>' +
       '<p class="muted">Finish the application on ' + UI.esc(bankName) + '\u2019s site. The bank sees the Card Crest partner code on your application and credits it to us, which is what keeps Card Crest free for you.</p>' +
       '<div class="row row--wrap" style="gap:10px; margin:16px 0 4px"><button class="btn btn--primary" id="reopen">Open ' + UI.esc(bankName) + ' again</button>' +
-      '<a class="btn btn--ghost" href="#/dashboard/applications">See my applications</a></div></div>' +
+      '<a class="btn btn--ghost" href="/dashboard/applications">See my applications</a></div></div>' +
       '<div class="panel"><h2 class="h3" style="margin-bottom:14px">Where your application is</h2>' + steps + '</div></div>' +
       '<aside class="detail__side"><div class="stack"><div class="note"><strong>Before you apply</strong><br>Have your PAN, Aadhaar and income proof ready. Approval, limit and pricing are decided by the bank. Card Crest never sees your documents.</div>' +
       (ref ? '' : '<div class="note note--warn"><strong>Partner code not set yet.</strong><br>Add Card Crest\u2019s code for this bank in <code>js/config.js</code> (PARTNER_REF) so the bank can credit it.</div>') +

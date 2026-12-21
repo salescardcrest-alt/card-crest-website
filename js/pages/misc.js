@@ -10,12 +10,12 @@
   /* ---------------- /help ---------------- */
   w.CC.Pages.help = function () {
     var TOPICS = [
-      ['Cashback', 'Tracking, timelines and missing cashback', '#/help'],
-      ['Credit cards', 'Applications, eligibility and documents', '#/cards'],
-      ['Rewards', 'Balances, redemption and payouts', '#/rewards'],
-      ['Referrals', 'Codes, sharing and when rewards land', '#/refer'],
-      ['Your account', 'Login, password and profile details', '#/profile'],
-      ['The Card Value Score', 'What it measures and what it does not', '#/calculator']
+      ['Cashback', 'Tracking, timelines and missing cashback', '/help'],
+      ['Credit cards', 'Applications, eligibility and documents', '/cards'],
+      ['Rewards', 'Balances, redemption and payouts', '/rewards'],
+      ['Referrals', 'Codes, sharing and when rewards land', '/refer'],
+      ['Your account', 'Login, password and profile details', '/profile'],
+      ['The Card Value Score', 'What it measures and what it does not', '/calculator']
     ];
     var u = Auth.current();
 
@@ -36,7 +36,7 @@
         '<div class="grid g-2" style="align-items:start">' +
         '<div class="panel" id="ticket"><h2 class="h2" style="margin-bottom:8px">Raise a ticket</h2>' +
         (u ?
-          '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="#/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
+          '<p class="muted small" style="margin-bottom:20px">Tell us what happened and we will reply within one working day. Prefer email or phone? <a href="/contact" style="color:var(--crest)">See our contact details</a>.</p>' +
           '<form id="ticketForm" novalidate><div class="form-grid" style="margin-bottom:16px">' +
           '<div class="field"><label for="t-name">Your name</label><input id="t-name" data-name type="text" value="' + UI.esc(u.name) + '"><span class="err">Tell us who you are.</span></div>' +
           '<div class="field"><label for="t-email">Email address</label><input id="t-email" type="email" value="' + UI.esc(u.email) + '"><span class="err">We need somewhere to reply.</span></div>' +
@@ -50,8 +50,8 @@
           '<button class="btn btn--primary" type="submit">Send ticket</button></form>'
           :
           '<p class="muted small" style="margin-bottom:20px">Sign in so we know where to send our reply and can show you the ticket’s status afterwards.</p>' +
-          '<a class="btn btn--primary" href="#/login?next=' + encodeURIComponent('/help#ticket') + '">Sign in to raise a ticket</a>' +
-          '<p class="muted small" style="margin-top:14px">New here? <a href="#/signup?next=' + encodeURIComponent('/help#ticket') + '" style="color:var(--crest)">Create a free account</a>, or <a href="#/contact" style="color:var(--crest)">contact us</a> by email or phone instead.</p>'
+          '<a class="btn btn--primary" href="/login?next=' + encodeURIComponent('/help#ticket') + '">Sign in to raise a ticket</a>' +
+          '<p class="muted small" style="margin-top:14px">New here? <a href="/signup?next=' + encodeURIComponent('/help#ticket') + '" style="color:var(--crest)">Create a free account</a>, or <a href="/contact" style="color:var(--crest)">contact us</a> by email or phone instead.</p>'
         ) + '</div>' +
 
         '<div><h2 class="h2" style="margin-bottom:14px">Frequently asked</h2>' +
@@ -143,7 +143,7 @@
         '<li><strong>Partnerships.</strong> Banks, merchants or affiliate enquiries — write to <a href="mailto:business@cardcrest.in" style="color:var(--crest)">business@cardcrest.in</a> instead.</li>' +
         '</ul>' +
 
-        '<p class="note">Want a tracked reply with a reference number? <a href="#/help#ticket" style="color:var(--crest)">Raise a ticket</a> on the Help centre instead.</p>' +
+        '<p class="note">Want a tracked reply with a reference number? <a href="/help#ticket" style="color:var(--crest)">Raise a ticket</a> on the Help centre instead.</p>' +
         '</div>'
     };
   };
@@ -193,13 +193,13 @@
               '<div class="progress" style="margin-bottom:8px"><div class="progress__b" style="width:' + (p[1] / 40 * 100) + '%"></div></div>' +
               '<p class="muted small">' + UI.esc(p[2]) + '</p></div>';
           }).join('') +
-          '<div class="note">Scores are calculated against a reference profile of ₹40,000 a month. Change the profile in the <a href="#/calculator">calculator</a> and every number moves with it.</div>' +
+          '<div class="note">Scores are calculated against a reference profile of ₹40,000 a month. Change the profile in the <a href="/calculator">calculator</a> and every number moves with it.</div>' +
         '</div></div></div>' +
 
         '<h2 class="h2" style="margin-bottom:16px">How we make money</h2>' +
         '<p class="muted" style="margin-bottom:32px">Banks pay us a commission when an application we referred is approved. Merchants pay us a commission on tracked orders. We keep part of it and pass the rest back to you as rewards. Card Crest is free to use, and the commission does not change how cards are ranked — the score is calculated from published fees and benefits, not from what a bank pays.</p>' +
 
-        '<div style="text-align:center"><a class="btn btn--primary btn--lg" href="#/eligibility">Find my card</a></div>' +
+        '<div style="text-align:center"><a class="btn btn--primary btn--lg" href="/eligibility">Find my card</a></div>' +
         '</div>'
     };
   };
@@ -254,7 +254,7 @@
         doc[1].map(function (s) {
           return '<h2>' + s[0] + '</h2><p>' + UI.esc(s[1]) + '</p>';
         }).join('') +
-        '<div class="note" style="margin-top:30px">Questions about any of this? Write to support@cardcrest.in or <a href="#/help">raise a ticket</a>.</div>' +
+        '<div class="note" style="margin-top:30px">Questions about any of this? Write to support@cardcrest.in or <a href="/help">raise a ticket</a>.</div>' +
         '</div></div>'
     };
   };
@@ -276,7 +276,7 @@
           ? '<h1 class="h1">This link has expired</h1><p class="lede">The confirmation link was already used or is too old. Log in with your email and password. If that does not work, create the account again.</p>'
           : '<h1 class="h1">Your email id confirmed!</h1><p class="lede">Please login now.</p>') +
         '<div class="row" style="justify-content:center; flex-wrap:wrap; margin-top:22px">' +
-        '<a class="btn btn--primary" href="#/login">Log in</a>' + (bad ? '<a class="btn btn--ghost" href="#/signup">Sign up</a>' : '') + '</div></div></div>',
+        '<a class="btn btn--primary" href="/login">Log in</a>' + (bad ? '<a class="btn btn--ghost" href="/signup">Sign up</a>' : '') + '</div></div></div>',
       mount: function () { try { w.sessionStorage.removeItem('cc.confirm'); } catch (e) {} }
     };
   };
@@ -289,9 +289,9 @@
         '<h1 class="h1" style="margin:10px 0 14px">That page does not exist</h1>' +
         '<p class="lede" style="margin:0 auto 26px">The link may be out of date, or the card or offer may have been withdrawn. Everything else is still where you left it.</p>' +
         '<div class="row" style="justify-content:center; flex-wrap:wrap">' +
-        '<a class="btn btn--primary" href="#/">Back to home</a>' +
-        '<a class="btn btn--ghost" href="#/cards">Browse cards</a>' +
-        '<a class="btn btn--ghost" href="#/help">Get help</a></div></div>'
+        '<a class="btn btn--primary" href="/">Back to home</a>' +
+        '<a class="btn btn--ghost" href="/cards">Browse cards</a>' +
+        '<a class="btn btn--ghost" href="/help">Get help</a></div></div>'
     };
   };
 })(window, document);

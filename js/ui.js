@@ -271,7 +271,7 @@
       var rows = [].slice.call(body.rows);
       if (rows.length < 2 && rows[0] && rows[0].cells.length === 1) return;     // an empty-state row
       if (rows.length <= 10) return;                                            // nothing to page
-      var wrap = tbl.closest('.panel') || tbl.parentNode, key = location.hash.split('?')[0] + '#' + idx;
+      var wrap = tbl.closest('.panel') || tbl.parentNode, key = location.pathname + '#' + idx;
       var bar = wrap.querySelector(':scope > .pager');
       if (!bar) { bar = d.createElement('div'); bar.className = 'pager'; wrap.appendChild(bar); }
       var page = pageMemo[key] || 1;

@@ -523,7 +523,7 @@ html[data-theme="dark"] .hx ~ .section .accordion{background:transparent}
   .hdr__act{gap:8px}
 }
 @media (min-width:1261px) and (max-width:1400px){
-  .hdr__nav a[href="#/refer"]{display:none}   /* still in the account menu and the footer */
+  .hdr__nav a[href="/refer"]{display:none}   /* still in the account menu and the footer */
 }
 
 /* the logo stays still: no hover rotation or scaling, no pulsing glow */
@@ -642,12 +642,12 @@ body{min-width:0; max-width:100vw}
   .search{display:none}
 }
 @media (min-width:1401px) and (max-width:1560px){
-  .hdr__nav a[href="#/refer"]{display:none}
+  .hdr__nav a[href="/refer"]{display:none}
   .hdr__nav a{padding:8px 8px}
 }
 @media (min-width:1401px) and (max-width:1760px){
   .search{width:140px}
-  .hdr__nav a[href="#/refer"]{display:none}
+  .hdr__nav a[href="/refer"]{display:none}
 }
 @media (min-width:1401px) and (max-width:1560px){
   .hdr__nav a{padding:8px 6px}

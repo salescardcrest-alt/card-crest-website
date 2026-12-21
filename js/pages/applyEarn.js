@@ -3,7 +3,7 @@
    Apply & Earn: partner credit cards. The applicant applies on the
    bank's own site with Card Crest's partner code attached, and earns
    a rupee reward in their wallet once the bank approves.
-   Route: #/apply-earn
+   Route: /apply-earn
    ============================================================ */
 (function (w, d) {
   'use strict';

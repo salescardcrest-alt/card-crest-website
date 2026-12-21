@@ -36,7 +36,7 @@
       pending = false;
       try { w.sessionStorage.setItem('cc.confirm', 'ok'); } catch (e) {}
       setTimeout(function () {
-        sb.auth.signOut().then(function () { w.location.hash = '#/confirmed'; w.CC.App && w.CC.App.paintAuth && w.CC.App.paintAuth(); });
+        sb.auth.signOut().then(function () { w.CC.Router.go('/confirmed'); w.CC.App && w.CC.App.paintAuth && w.CC.App.paintAuth(); });
       }, 0);
     }
   });
@@ -441,12 +441,12 @@
       var u = Auth.current();
       if (!u) {
         w.CC.UI.toast('Sign in to continue', 'error');
-        location.hash = '#/login?next=' + encodeURIComponent(location.hash.slice(1));
+        w.CC.Router.go('/login?next=' + encodeURIComponent(location.pathname + location.search));
         return false;
       }
       if (adminOnly && u.role !== 'admin') {
         w.CC.UI.toast('That area is for Card Crest staff', 'error');
-        location.hash = '#/dashboard';
+        w.CC.Router.go('/dashboard');
         return false;
       }
       return true;

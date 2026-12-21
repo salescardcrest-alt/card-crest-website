@@ -6,12 +6,12 @@
   'use strict';
 
   var BENEFITS = [
-    { label: 'Airport lounge access', href: '#/cards?benefit=lounge' },
-    { label: 'Travel benefits',       href: '#/cards?benefit=travel' },
-    { label: 'Fuel savings',          href: '#/cards?benefit=fuel' },
-    { label: 'Dining offers',         href: '#/cards?benefit=dining' },
-    { label: 'Milestone rewards',     href: '#/cards?benefit=milestone' },
-    { label: 'Insurance cover',       href: '#/cards?benefit=insurance' }
+    { label: 'Airport lounge access', href: '/cards?benefit=lounge' },
+    { label: 'Travel benefits',       href: '/cards?benefit=travel' },
+    { label: 'Fuel savings',          href: '/cards?benefit=fuel' },
+    { label: 'Dining offers',         href: '/cards?benefit=dining' },
+    { label: 'Milestone rewards',     href: '/cards?benefit=milestone' },
+    { label: 'Insurance cover',       href: '/cards?benefit=insurance' }
   ];
 
   var Search = {

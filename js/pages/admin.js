@@ -552,7 +552,7 @@
     if (rest.length) boxes.push(['More', rest]);
     return '<nav class="adm-nav" aria-label="Admin">' + boxes.filter(function (b) { return b[1].length; }).map(function (b) {
       return '<section class="adm-box"><h3 class="adm-box__h">' + b[0] + '</h3>' + b[1].map(function (k) {
-        return '<a class="adm-tile' + (k === active ? ' is-active' : '') + '" href="#/admin/' + k + '"><span class="adm-tile__i" aria-hidden="true">' + (ICON[k] || '\u2022') + '</span>' +
+        return '<a class="adm-tile' + (k === active ? ' is-active' : '') + '" href="/admin/' + k + '"><span class="adm-tile__i" aria-hidden="true">' + (ICON[k] || '\u2022') + '</span>' +
           '<span class="adm-tile__t">' + label[k] + '</span>' + (n[k] ? '<span class="adm-tile__n">' + n[k] + '</span>' : '') + '</a>';
       }).join('') + '</section>';
     }).join('') + '</nav>';
@@ -561,7 +561,7 @@
   var merged = false;
   w.CC.Pages.admin = function (params) {
     if (!Auth.require()) return false;
-    if (!Auth.isAdmin() && !(w.CC.Staff && w.CC.Staff.isStaff())) { UI.toast('That area is for Card Crest staff', 'error'); w.location.hash = '#/dashboard'; return false; }
+    if (!Auth.isAdmin() && !(w.CC.Staff && w.CC.Staff.isStaff())) { UI.toast('That area is for Card Crest staff', 'error'); w.CC.Router.go('/dashboard'); return false; }
     /* extra staff tools plug in here: Reward approvals, announcements, activity log, then the Share & Earn sections */
     if (!merged) {
       merged = true;
@@ -585,7 +585,7 @@
     var html = '<div class="wrap section--tight">' +
       '<div class="admin-hd"><div><h1 class="h2">Card Crest operations</h1>' +
       '<p>Everything users see is managed from here. Changes take effect immediately.</p></div>' +
-      '<a class="btn btn--soft btn--sm" href="#/dashboard">Back to the app</a></div>' +
+      '<a class="btn btn--soft btn--sm" href="/dashboard">Back to the app</a></div>' +
       '<div class="admin">' + adminNav(section) +
       '<div><h2 class="h2" style="margin-bottom:18px">' + label + '</h2><div id="admBody">' + views[section]() + '</div></div>' +
       '</div></div>';

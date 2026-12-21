@@ -1,6 +1,7 @@
 /* ============================================================
    Card Crest — router.js
-   Hash routing. Every page module returns
+   Pathname routing (history.pushState), with the real URL hash
+   left free for same-page anchors. Every page module returns
    { html, title, desc, mount(root) }.
    ============================================================ */
 (function (w, d) {
@@ -15,22 +16,30 @@
     routes.push({ rx: rx, keys: keys, handler: handler });
   }
 
-  function parse() {
-    var raw = location.hash.slice(1) || '/';
+  /* An old bookmark or shared link in the "#/path" form (from before clean URLs): move it to a real
+     path once, before the first render, so it still lands on the right page. */
+  function migrateLegacyHash() {
+    var h = location.hash;
+    if (!h || h.charAt(1) !== '/') return;
+    var raw = h.slice(1);
     var hi = raw.indexOf('#');
     var anchor = hi > -1 ? raw.slice(hi + 1) : '';
     if (hi > -1) raw = raw.slice(0, hi);
-    var qi = raw.indexOf('?');
-    var path = qi > -1 ? raw.slice(0, qi) : raw;
+    history.replaceState(null, '', raw + (anchor ? '#' + anchor : ''));
+  }
+
+  function parse() {
+    var path = decodeURIComponent(location.pathname) || '/';
+    if (path.length > 1 && path.slice(-1) === '/') path = path.slice(0, -1);
     var query = {};
-    if (qi > -1) {
-      raw.slice(qi + 1).split('&').forEach(function (pair) {
+    if (location.search) {
+      location.search.slice(1).split('&').forEach(function (pair) {
         if (!pair) return;
         var kv = pair.split('=');
         query[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || '');
       });
     }
-    if (path.length > 1 && path.slice(-1) === '/') path = path.slice(0, -1);
+    var anchor = location.hash ? location.hash.slice(1) : '';
     return { path: path, query: query, anchor: anchor };
   }
 
@@ -61,7 +70,7 @@
         html: '<div class="wrap section">' + w.CC.UI.empty(
           'This page could not load',
           'Something went wrong while building this view. Reload the page, and if it keeps happening reset the demo data from your profile settings.',
-          'Back to home', '#/') + '</div>'
+          'Back to home', '/') + '</div>'
       };
     }
     if (out === false) return; // page handled its own redirect
@@ -91,7 +100,7 @@
 
   function markActive(path) {
     d.querySelectorAll('.hdr__nav a').forEach(function (a) {
-      var href = a.getAttribute('href').slice(1);
+      var href = a.getAttribute('href');
       a.classList.toggle('is-active', href === path || (href !== '/' && path.indexOf(href) === 0));
     });
     d.querySelectorAll('.tabbar a').forEach(function (a) {
@@ -144,10 +153,29 @@
       on('/dashboard/wallet', P.marketWallet);
       on('/market/r/:id', P.marketRequest);
 
-      w.addEventListener('hashchange', render);
+      migrateLegacyHash();
+      w.addEventListener('popstate', render);
+      /* Every in-app link is a real <a href="/..."> so it's crawlable, but a click still needs to go through
+         pushState instead of a full page load. External links, new-tab clicks, downloads and plain same-page
+         anchors (href="#...") are left for the browser to handle as normal. */
+      d.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (!a || a.target === '_blank' || a.hasAttribute('download')) return;
+        var href = a.getAttribute('href');
+        if (!href || href.charAt(0) !== '/') return;
+        e.preventDefault();
+        Router.go(href);
+      });
       render();
     },
-    go: function (hash) { location.hash = hash; },
+    go: function (path) {
+      if (path.charAt(0) === '#') path = path.slice(1);
+      if (path.charAt(0) !== '/') path = '/' + path;
+      if (path === location.pathname + location.search + location.hash) return;
+      history.pushState(null, '', path);
+      render();
+    },
     refresh: render
   };
 

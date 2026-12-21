@@ -68,7 +68,7 @@
       stat('Requests', all.length, (by.SETTLED || 0) + ' completed') +
       stat('In progress', open.length, (by.PAID || 0) + ' waiting for a cardholder') +
       stat('Held in escrow', money(escrow), 'Buyers’ money not yet released') +
-      stat('Disputes open', M.disputes().filter(function (x) { return x.status === 'OPEN'; }).length, '<a href="#/admin/mk-disputes">Review</a>') + '</div>' +
+      stat('Disputes open', M.disputes().filter(function (x) { return x.status === 'OPEN'; }).length, '<a href="/admin/mk-disputes">Review</a>') + '</div>' +
       '<input data-filter placeholder="Search requests, people or status" style="margin-bottom:14px; max-width:360px">' +
       table(['Request', 'Buyer', 'Cardholder', 'Status', 'Total', 'Created', ''], all.map(function (r) {
         var k = (r.ref || '').trim().toUpperCase();
@@ -77,7 +77,7 @@
         if (pc >= 3) warn += '<div class="small" style="color:var(--danger,#c0392b)">⚠ this pair has settled ' + pc + ' requests together</div>';
         return '<tr><td><strong>' + esc(title(r)) + '</strong><div class="small muted">' + r.module + ' · ' + esc(String(r.id).slice(-8)) + '</div>' + warn + '</td><td>' + esc(M.nameOf(r.buyerId)) + '</td><td>' +
           (r.cardholderId ? esc(M.nameOf(r.cardholderId)) : '—') + '</td><td>' + badge(r.status) + '</td><td class="num">' + money(r.feeSnapshot.total) + '</td><td>' + dt(r.createdAt) +
-          '</td><td style="text-align:right"><a class="btn btn--ghost btn--xs" href="#/market/r/' + r.id + '">Open</a></td></tr>';
+          '</td><td style="text-align:right"><a class="btn btn--ghost btn--xs" href="/market/r/' + r.id + '">Open</a></td></tr>';
       }), 'No marketplace requests yet.');
   };
 
@@ -94,7 +94,7 @@
         var r = M.request(x.requestId);
         var n = deniedCounts[x.raisedBy] || 0;
         var warn = x.reason === 'ENTRY_DENIED' && n >= 2 ? '<div class="small" style="color:var(--danger,#c0392b)">⚠ claimed entry denied ' + n + ' times</div>' : '';
-        return '<tr><td>' + (r ? '<a href="#/market/r/' + r.id + '"><strong>' + esc(title(r)) + '</strong></a><div class="small muted">' + money(r.feeSnapshot.total) + '</div>' : '—') + '</td><td>' + esc(M.nameOf(x.raisedBy)) + warn + '</td><td>' + esc(String(x.reason).replace(/_/g, ' ').toLowerCase()) +
+        return '<tr><td>' + (r ? '<a href="/market/r/' + r.id + '"><strong>' + esc(title(r)) + '</strong></a><div class="small muted">' + money(r.feeSnapshot.total) + '</div>' : '—') + '</td><td>' + esc(M.nameOf(x.raisedBy)) + warn + '</td><td>' + esc(String(x.reason).replace(/_/g, ' ').toLowerCase()) +
           '</td><td style="max-width:280px">' + esc(x.note) + '</td><td>' + (x.status === 'OPEN' ? '<span class="badge badge--danger">Open</span>' : '<span class="badge badge--ok">' + esc(String(x.resolution || 'resolved').toLowerCase()) + '</span>') +
           '</td><td style="text-align:right">' + (x.status === 'OPEN' ? '<button class="btn btn--primary btn--xs" data-dsp="' + x.id + '">Decide</button>' : '') + '</td></tr>';
       }), 'No disputes.');
@@ -216,7 +216,7 @@
   }
   MA.views['mk-sharing'] = function () {
     var fees = M.fees();
-    return '<div class="note" style="margin-bottom:16px">Set how the reward is shared for each product. Changes apply to <strong>new</strong> requests only; every request keeps the split it was booked at. The other options (time limits, penalty, on or off) are under <a href="#/admin/mk-fees">Fees</a>.</div>' +
+    return '<div class="note" style="margin-bottom:16px">Set how the reward is shared for each product. Changes apply to <strong>new</strong> requests only; every request keeps the split it was booked at. The other options (time limits, penalty, on or off) are under <a href="/admin/mk-fees">Fees</a>.</div>' +
       '<div class="grid g-2">' + SHARE.map(function (s) {
         var list = fees.filter(function (f) { return f.module === s[0]; });
         if (!list.length) return '';

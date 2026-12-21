@@ -36,7 +36,7 @@
       title: 'Sign in | Card Crest',
       desc: 'Sign in to your Card Crest account.',
       html: '<div class="auth-wrap"><div class="auth-card">' +
-        '<a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<a class="auth-brand" href="/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
         '<span class="brand__word">Card<em>Crest</em></span></a>' +
         '<h1 class="h1">Welcome back</h1><p class="muted" style="margin-bottom:24px">Track your cashback, rewards and more.</p>' +
         '<form id="loginForm" novalidate>' +
@@ -52,7 +52,7 @@
         '</form>' +
         (Auth.remote ? '' : '<div class="note" style="margin-top:22px"><strong>Demo accounts</strong><br>' +
         'User: demo@cardcrest.in / demo1234<br>Admin: admin@cardcrest.in / admin1234</div>') +
-        '<p class="auth-alt">New to Card Crest? <a href="#/signup' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Create an account</a></p>' +
+        '<p class="auth-alt">New to Card Crest? <a href="/signup' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Create an account</a></p>' +
         '</div></div>',
       mount: function (root) {
         root.querySelector('[data-forgot]').onclick = function () {
@@ -136,7 +136,7 @@
       title: 'Create your account | Card Crest',
       desc: 'Create a free Card Crest account to track cashback and rewards.',
       html: '<div class="auth-wrap"><div class="auth-card">' +
-        '<a class="auth-brand" href="#/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
+        '<a class="auth-brand" href="/"><img src="assets/logo-mark.png?v=2" width="34" height="34" alt="">' +
         '<span class="brand__word">Card<em>Crest</em></span></a>' +
         '<h1 class="h1">Create your account</h1><p class="muted" style="margin-bottom:24px">Free, and it takes about a minute.</p>' +
         '<form id="signupForm" novalidate>' +
@@ -148,10 +148,10 @@
         '' + UI.pwMeterHtml() + '<span class="err">Use 8+ characters with upper and lower case letters, a number and a symbol.</span></div>' +
         '<div class="field" style="margin-bottom:18px"><label for="s-pw2">Confirm password</label><input id="s-pw2" type="password" autocomplete="new-password"><span class="err">Both passwords need to match.</span></div>' +
         '<div class="field" style="margin-bottom:18px"><label for="s-ref">Referral code <span class="muted">(optional)</span></label><input id="s-ref" type="text" autocomplete="off" maxlength="16" placeholder="CC-RAVI-1A2B" style="text-transform:uppercase"><span class="err">That does not look like a Card Crest code. It looks like CC-RAVI-1A2B, or leave it blank.</span></div>' +
-        '<label class="check" style="margin-bottom:20px"><input type="checkbox" id="s-terms"> I agree to the <a href="#/legal/terms" style="color:var(--crest)">terms</a> and <a href="#/legal/privacy" style="color:var(--crest)">privacy policy</a>.</label>' +
+        '<label class="check" style="margin-bottom:20px"><input type="checkbox" id="s-terms"> I agree to the <a href="/legal/terms" style="color:var(--crest)">terms</a> and <a href="/legal/privacy" style="color:var(--crest)">privacy policy</a>.</label>' +
         '<button class="btn btn--primary btn--block" type="submit">Create account</button>' +
         '</form>' +
-        '<p class="auth-alt">Already have an account? <a href="#/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Sign in</a></p>' +
+        '<p class="auth-alt">Already have an account? <a href="/login' + (query.next ? '?next=' + encodeURIComponent(query.next) : '') + '" style="color:var(--crest); font-weight:600">Sign in</a></p>' +
         '</div></div>',
       mount: function (root) {
         UI.pwBind(root.querySelector('#s-pw'), root);
@@ -239,15 +239,15 @@
 
       '<h2 class="h3" style="margin-bottom:12px">Quick actions</h2>' +
       '<div class="quick" style="margin-bottom:32px">' +
-        [['#/cards', 'Find a card', 'F'], ['#/compare', 'Compare cards', 'C'], ['#/eligibility', 'Check eligibility', 'E'],
-         ['#/offers', 'Explore offers', 'O'], ['#/rewards', 'Redeem rewards', 'R'], ['#/refer', 'Refer a friend', 'S']
+        [['/cards', 'Find a card', 'F'], ['/compare', 'Compare cards', 'C'], ['/eligibility', 'Check eligibility', 'E'],
+         ['/offers', 'Explore offers', 'O'], ['/rewards', 'Redeem rewards', 'R'], ['/refer', 'Refer a friend', 'S']
         ].map(function (q) {
           return '<a href="' + q[0] + '"><span class="qi">' + q[2] + '</span>' + q[1] + '</a>';
         }).join('') + '</div>' +
 
       '<div class="grid g-2" style="margin-bottom:28px">' +
         '<div class="panel panel--flush"><div class="panel__head"><h2 class="h3">Recent transactions</h2>' +
-        '<a class="btn btn--xs btn--link" href="#/dashboard/transactions">See all</a></div><div class="panel__body">' +
+        '<a class="btn btn--xs btn--link" href="/dashboard/transactions">See all</a></div><div class="panel__body">' +
         (txns.length ? txns.map(function (x) {
           var dsc = CB.describe(x);
           return '<div class="spread" style="padding:11px 0; border-bottom:1px solid var(--line-soft)">' +
@@ -258,7 +258,7 @@
         '</div></div>' +
 
         '<div class="panel panel--flush"><div class="panel__head"><h2 class="h3">Your applications</h2>' +
-        '<a class="btn btn--xs btn--link" href="#/dashboard/applications">See all</a></div><div class="panel__body">' +
+        '<a class="btn btn--xs btn--link" href="/dashboard/applications">See all</a></div><div class="panel__body">' +
         (apps.length ? apps.map(function (a) {
           var card = C.byId(a.cardId);
           return '<div class="spread" style="padding:11px 0; border-bottom:1px solid var(--line-soft)">' +
@@ -270,14 +270,14 @@
       '</div>' +
 
       '<div class="spread" style="margin-bottom:16px"><h2 class="h2">Cards worth a look</h2>' +
-      '<a class="btn btn--ghost btn--sm" href="#/cards">All cards</a></div>' +
+      '<a class="btn btn--ghost btn--sm" href="/cards">All cards</a></div>' +
       '<div class="mkt__grid" style="margin-bottom:32px" id="dashCards">' +
         (recCards.length ? recCards.map(function (r) { return w.CC.Render.cardTile(r.card); }).join('')
-          : UI.empty('Add your income to get matches', 'We need a couple of details before we can rank cards for you.', 'Check eligibility', '#/eligibility')) +
+          : UI.empty('Add your income to get matches', 'We need a couple of details before we can rank cards for you.', 'Check eligibility', '/eligibility')) +
       '</div>' +
 
       '<div class="spread" style="margin-bottom:16px"><h2 class="h2">Offers picked for you</h2>' +
-      '<a class="btn btn--ghost btn--sm" href="#/offers">All offers</a></div>' +
+      '<a class="btn btn--ghost btn--sm" href="/offers">All offers</a></div>' +
       '<div class="grid g-3" id="dashOffers">' + recOffers.map(w.CC.Render.offerTile).join('') + '</div>';
 
     return {
@@ -339,7 +339,7 @@
       }).join('') + '</div>'
         : UI.empty('No applications yet',
           'When you apply for a card through Card Crest, you can follow the bank\'s progress here step by step.',
-          'Find a card to apply for', '#/cards')) +
+          'Find a card to apply for', '/cards')) +
       '<p class="small muted" style="margin-top:18px">Demo mode — these applications are simulated. Nothing has been sent to a bank and no credit enquiry has been made.</p>';
 
     return {
@@ -572,7 +572,7 @@
       '<div class="panel" style="margin-bottom:20px"><h2 class="h3" style="margin-bottom:8px">Referral</h2>' +
       '<p class="muted small" style="margin-bottom:14px">Your permanent code. It never changes.</p>' +
       '<div class="copy-box"><code>' + Auth.referralCode(u) + '</code>' +
-      '<a class="btn btn--sm btn--soft" href="#/refer">Open refer and earn</a></div></div>' +
+      '<a class="btn btn--sm btn--soft" href="/refer">Open refer and earn</a></div></div>' +
 
       '<div class="panel" style="margin-bottom:20px"><h2 class="h3" style="margin-bottom:18px">Security</h2>' +
       '<div class="form-grid">' +

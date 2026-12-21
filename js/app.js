@@ -20,8 +20,8 @@
 
     if (!u) {
       slot.innerHTML =
-        '<a class="btn btn--ghost btn--sm" href="#/login">Sign in</a>' +
-        '<a class="btn btn--primary btn--sm" href="#/signup">Sign up</a>';
+        '<a class="btn btn--ghost btn--sm" href="/login">Sign in</a>' +
+        '<a class="btn btn--primary btn--sm" href="/signup">Sign up</a>';
       return;
     }
 
@@ -38,22 +38,22 @@
           '<span>' + (unread ? unread + ' unread' : 'All caught up') + '</span></div>' +
           notifList(u) +
           '<div class="dropdown__sep"></div>' +
-          '<a href="#/dashboard/notifications">See all notifications</a>' +
+          '<a href="/dashboard/notifications">See all notifications</a>' +
         '</div>' +
       '</div>' +
       '<div class="dropdown" id="userDrop">' +
         '<button class="avatar" id="avatarBtn" aria-label="Account menu" aria-expanded="false">' + UI.avatarHtml(u) + '</button>' +
         '<div class="dropdown__menu" id="userMenu" hidden>' +
           '<div class="dropdown__head"><strong>' + UI.esc(u.name) + '</strong><span>' + UI.esc(u.email) + '</span></div>' +
-          '<a href="#/dashboard">Dashboard</a>' +
-          '<a href="#/dashboard/cards">Add card</a>' +
-          '<a href="#/rewards">Wallet & KYC</a>' +
-          '<a href="#/dashboard/transactions">Transactions</a>' +
-          '<a href="#/dashboard/applications">Applications</a>' +
-          '<a href="#/refer">Referrals</a>' +
-          '<a href="#/market">Share &amp; Earn</a>' +
-          '<a href="#/profile">Profile and settings</a>' +
-          (u.role === 'admin' || (w.CC.Staff && w.CC.Staff.isStaff()) ? '<div class="dropdown__sep"></div><a href="#/admin">Admin panel</a>' : '') +
+          '<a href="/dashboard">Dashboard</a>' +
+          '<a href="/dashboard/cards">Add card</a>' +
+          '<a href="/rewards">Wallet & KYC</a>' +
+          '<a href="/dashboard/transactions">Transactions</a>' +
+          '<a href="/dashboard/applications">Applications</a>' +
+          '<a href="/refer">Referrals</a>' +
+          '<a href="/market">Share &amp; Earn</a>' +
+          '<a href="/profile">Profile and settings</a>' +
+          (u.role === 'admin' || (w.CC.Staff && w.CC.Staff.isStaff()) ? '<div class="dropdown__sep"></div><a href="/admin">Admin panel</a>' : '') +
           '<div class="dropdown__sep"></div>' +
           '<button id="logoutBtn">Sign out</button>' +
         '</div>' +
@@ -133,19 +133,19 @@
         return '<div class="sr-group">' + title + '</div>' + items.join('');
       }
       out += group('Cards', res.cards.map(function (c) {
-        return '<a class="sr-item" href="#/cards/' + c.id + '"><strong>' + UI.esc(c.name) + '</strong>' +
+        return '<a class="sr-item" href="/cards/' + c.id + '"><strong>' + UI.esc(c.name) + '</strong>' +
           '<span>' + UI.esc(w.CC.Cards.bank(c.bank).short) + '</span></a>';
       }));
       out += group('Banks', res.banks.map(function (b) {
-        return '<a class="sr-item" href="#/cards?q=' + encodeURIComponent(b.name) + '"><strong>' + UI.esc(b.name) + '</strong>' +
+        return '<a class="sr-item" href="/cards?q=' + encodeURIComponent(b.name) + '"><strong>' + UI.esc(b.name) + '</strong>' +
           '<span>All cards</span></a>';
       }));
       out += group('Stores', res.stores.map(function (s) {
-        return '<a class="sr-item" href="#/stores/' + s.id + '"><strong>' + UI.esc(s.name) + '</strong>' +
+        return '<a class="sr-item" href="/stores/' + s.id + '"><strong>' + UI.esc(s.name) + '</strong>' +
           '<span>Up to ' + s.cashback + '%</span></a>';
       }));
       out += group('Offers', res.offers.map(function (o) {
-        return '<a class="sr-item" href="#/offers/' + o.id + '"><strong>' + UI.esc(o.title) + '</strong>' +
+        return '<a class="sr-item" href="/offers/' + o.id + '"><strong>' + UI.esc(o.title) + '</strong>' +
           '<span>' + o.cashback + '%</span></a>';
       }));
       out += group('Benefits', res.benefits.map(function (b) {
@@ -183,7 +183,7 @@
     d.getElementById('sheetClose').onclick = close;
     sheet.addEventListener('click', function (e) { if (e.target === sheet) close(); });
     sheet.querySelectorAll('a').forEach(function (a) { a.onclick = close; });
-    w.addEventListener('hashchange', close);
+    w.addEventListener('cc:routed', close);
   }
 
   /* ---------------- sticky header ---------------- */
@@ -223,7 +223,7 @@
           w.CC.Auth.setNewPassword(a).then(function (res) {
             if (!res.ok) return show(res.error);
             UI.closeModal(); UI.toast('Password updated. You are signed in.'); App.paintAuth();
-            w.location.hash = '#/dashboard';
+            w.CC.Router.go('/dashboard');
           });
         };
       }
@@ -298,7 +298,7 @@
     if (!a) return;
     var sheet = d.getElementById('sheet');
     if (sheet && !sheet.hidden && sheet.contains(a)) { var x = d.getElementById('sheetClose'); if (x) x.click(); }
-    if ((w.location.hash || '#/') === '#/' || w.location.hash === '') { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (w.location.pathname === '/') { e.preventDefault(); w.scrollTo({ top: 0, behavior: 'smooth' }); }
   });
 
   /* A product or service with a tracker link set in Admin → Tracker links opens that link (in a new tab) instead of
@@ -320,10 +320,8 @@
     try {
       var refParam = new URLSearchParams(w.location.search).get('ref');
       if (refParam && /^CC-[A-Za-z]{0,6}-[A-Za-z0-9]{4}$/.test(refParam)) w.localStorage.setItem('cc_ref', refParam.toUpperCase());
-      if (/^\/join\/?$/.test(w.location.pathname) || refParam) {
-        w.history.replaceState(null, '', w.location.pathname.replace(/\/join\/?$/, '/') + (w.location.hash || ''));   // keep the site's own folder (GitHub Pages serves it under /card-crest-website/)
-        if (!w.location.hash || w.location.hash === '#/') w.location.hash = '#/signup';
-      }
+      if (/^\/join\/?$/.test(w.location.pathname)) w.history.replaceState(null, '', '/');
+      if (refParam && w.location.pathname === '/') w.history.replaceState(null, '', '/signup');
     } catch (e) { /* storage or history blocked: the person can still type the code */ }
     d.getElementById('yr').textContent = new Date().getFullYear();
     initSticky();

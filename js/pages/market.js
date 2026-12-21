@@ -156,8 +156,8 @@
       '<div class="note note--warn" style="margin-bottom:26px"><strong>Test mode.</strong> Payments and payouts are simulated, no real money moves. Real gateway checkout is switched on later.</div>' +
 
       (u ? '<div class="grid g-3" style="margin-bottom:28px">' +
-        '<div class="stat"><span class="stat__k">Your active requests</span><span class="stat__v">' + active + '</span><span class="stat__sub"><a href="#/market/requests">View all</a></span></div>' +
-        '<div class="stat"><span class="stat__k">Tasks you are doing</span><span class="stat__v">' + jobs + '</span><span class="stat__sub"><a href="#/market/earn">Open requests</a></span></div>' +
+        '<div class="stat"><span class="stat__k">Your active requests</span><span class="stat__v">' + active + '</span><span class="stat__sub"><a href="/market/requests">View all</a></span></div>' +
+        '<div class="stat"><span class="stat__k">Tasks you are doing</span><span class="stat__v">' + jobs + '</span><span class="stat__sub"><a href="/market/earn">Open requests</a></span></div>' +
         '<div class="stat stat--accent"><span class="stat__k">Wallet available</span><span class="stat__v">' + money(M.wallet(u.id).available) + '</span><span class="stat__sub">Trust score ' + M.trust(u.id) + ' / 100</span></div>' +
         '</div>' : '') +
 
@@ -165,15 +165,15 @@
       '<div class="grid g-4" style="margin-bottom:34px">' +
       ['LOUNGE', 'MOVIE', 'PAY', 'ORDER'].map(function (k) {
         var m = MODS[k];
-        return '<a class="panel mk-tile" href="' + (k === 'PAY' ? '#/market/pay-earn' : '#/market/new/' + m.slug) + '" data-service="' + m.slug + '"><span class="mk-tile__i mk-tile__i--' + m.slug + '">' + m.icon + '</span>' +
+        return '<a class="panel mk-tile" href="' + (k === 'PAY' ? '/market/pay-earn' : '/market/new/' + m.slug) + '" data-service="' + m.slug + '"><span class="mk-tile__i mk-tile__i--' + m.slug + '">' + m.icon + '</span>' +
           '<strong>' + m.title + '</strong><span class="muted small">' + (k === 'PAY' ? 'See the open requests you can pay with your own card, and earn on each one.' : m.blurb) + '</span><span class="mk-tile__go">' + (k === 'PAY' ? 'See open requests →' : 'Start a request →') + '</span></a>';
       }).join('') + '</div>' +
 
       '<h2 class="h2" style="margin-bottom:14px">I have a card</h2>' +
       '<div class="grid g-3" style="margin-bottom:34px">' +
-      '<a class="panel mk-tile" href="#/market/cards"><span class="mk-tile__i">1</span><strong>Add your benefit cards</strong><span class="muted small">Bank and variant only, plus lounge quotas and offers. Never the card number.</span></a>' +
-      '<a class="panel mk-tile" href="#/market/earn"><span class="mk-tile__i">2</span><strong>Pick up open requests</strong><span class="muted small">You see only requests your cards can fulfil. First to accept gets it.</span></a>' +
-      '<a class="panel mk-tile" href="#/market/wallet"><span class="mk-tile__i">3</span><strong>Get paid</strong><span class="muted small">Reimbursement plus your earning lands in your wallet. Withdraw after KYC.</span></a>' +
+      '<a class="panel mk-tile" href="/market/cards"><span class="mk-tile__i">1</span><strong>Add your benefit cards</strong><span class="muted small">Bank and variant only, plus lounge quotas and offers. Never the card number.</span></a>' +
+      '<a class="panel mk-tile" href="/market/earn"><span class="mk-tile__i">2</span><strong>Pick up open requests</strong><span class="muted small">You see only requests your cards can fulfil. First to accept gets it.</span></a>' +
+      '<a class="panel mk-tile" href="/market/wallet"><span class="mk-tile__i">3</span><strong>Get paid</strong><span class="muted small">Reimbursement plus your earning lands in your wallet. Withdraw after KYC.</span></a>' +
       '</div>' +
 
       '<h2 class="h2" style="margin-bottom:18px">How the money stays safe</h2>' +
@@ -265,7 +265,7 @@
     if (!module) return w.CC.Pages.notFound();
     var m = MODS[module];
 
-    var html = '<div class="wrap section--tight"><a class="btn btn--link small" href="#/market">← Share &amp; Earn</a>' +
+    var html = '<div class="wrap section--tight"><a class="btn btn--link small" href="/market">← Share &amp; Earn</a>' +
       '<div class="section__head" style="margin-top:12px"><h1 class="h1">' + m.title + '</h1><p class="lede">' + m.blurb + '</p></div>' +
       '<div class="detail"><div class="panel" id="mkForm">' + (module === 'ORDER' ? FORMS.ORDER(false) : module === 'PAY' ? FORMS.ORDER(true) : FORMS[module]()) +
       '<p class="err" id="mkErr" style="color:var(--danger); font-size:.88rem; display:none; margin-top:8px"></p>' +
@@ -403,7 +403,7 @@
         var amt = mine ? r.feeSnapshot.total : r.feeSnapshot.holderReceives;
         return '<tr><td><strong>' + esc(titleOf(r)) + '</strong><div class="small muted">' + esc(subOf(r)) + '</div></td>' +
           '<td>' + MODS[r.module].short + '</td><td>' + badge(r.status) + '</td><td class="num"><strong>' + money(amt) + '</strong></td>' +
-          '<td style="text-align:right"><a class="btn btn--ghost btn--xs" href="#/market/r/' + r.id + '">Open</a></td></tr>';
+          '<td style="text-align:right"><a class="btn btn--ghost btn--xs" href="/market/r/' + r.id + '">Open</a></td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
 
@@ -413,10 +413,10 @@
     var done = ['SETTLED', 'REFUNDED', 'CANCELLED', 'EXPIRED'];
     var list = all.filter(function (r) { return f === 'all' || (f === 'active' ? done.indexOf(r.status) < 0 : done.indexOf(r.status) > -1); });
     var inner = '<div class="spread section__head"><div><h1 class="h1">My requests</h1><p class="lede">Everything you asked for, with where each one stands.</p></div>' +
-      '<a class="btn btn--primary btn--sm" href="#/market">New request</a></div>' +
+      '<a class="btn btn--primary btn--sm" href="/market">New request</a></div>' +
       '<div class="chip-row" style="margin-bottom:18px">' + [['all', 'All'], ['active', 'In progress'], ['done', 'Finished']].map(function (c) {
-        return '<a class="chip' + (f === c[0] ? ' is-on' : '') + '" href="#/market/requests?f=' + c[0] + '">' + c[1] + '</a>'; }).join('') + '</div>' +
-      requestList(list, UI.empty('Nothing here yet', 'Start a request and it shows up here.', 'Browse what you can get', '#/market'), true);
+        return '<a class="chip' + (f === c[0] ? ' is-on' : '') + '" href="/market/requests?f=' + c[0] + '">' + c[1] + '</a>'; }).join('') + '</div>' +
+      requestList(list, UI.empty('Nothing here yet', 'Start a request and it shows up here.', 'Browse what you can get', '/market'), true);
     return { title: 'My requests | Share & Earn | Card Crest', html: shell('/market/requests', inner), mount: function (root) { fresh(root); onChange(root, w.CC.Router.refresh); } };
   };
 
@@ -431,7 +431,7 @@
       var x = r.details || {}, a = x.address, s = r.feeSnapshot || {};
       var earn = holder ? Number(s.holderFee) : Number(s.saved);
       return '<div class="panel" style="margin-bottom:16px"><div class="spread" style="gap:12px; flex-wrap:wrap; margin-bottom:10px"><div><span class="badge badge--info">' + MODS[r.module].short + '</span> ' + badge(r.status) +
-        '<h2 class="h3" style="margin-top:8px">' + esc(titleOf(r)) + '</h2></div><a class="btn btn--ghost btn--sm" href="#/market/r/' + r.id + '">Open request</a></div>' +
+        '<h2 class="h3" style="margin-top:8px">' + esc(titleOf(r)) + '</h2></div><a class="btn btn--ghost btn--sm" href="/market/r/' + r.id + '">Open request</a></div>' +
         kv('Shopping site', esc(x.platform)) + (x.url ? kv('Product link', openLink(x.url)) : '') + (x.payUrl ? kv('Payment link', openLink(x.payUrl)) : '') +
         kv('Card', esc(UI.sentence(x.cardName) || bankName(x.bank))) + kv('Offer wanted', esc(UI.sentence(x.offerWanted))) +
         kv('Listed price', money(x.listPrice)) + kv('Amount to pay', money(holder ? s.reimbursement : x.expectedPrice)) +
@@ -445,10 +445,10 @@
       .sort(function (a, b) { return (b.eligible ? 1 : 0) - (a.eligible ? 1 : 0); });
     var fit = open.filter(function (o) { return o.eligible; }).length;
     var openHtml = !cards.length
-      ? UI.empty('Add a card to start earning', 'Tell us which cards you hold (bank and variant only, never the card number). We then show the requests you can pay with your own card.', 'Add a card', '#/market/cards')
+      ? UI.empty('Add a card to start earning', 'Tell us which cards you hold (bank and variant only, never the card number). We then show the requests you can pay with your own card.', 'Add a card', '/market/cards')
       : open.length ? '<div class="stack">' + open.map(jobCard).join('') + '</div>' : UI.empty('No requests to fulfil right now', 'New Pay & Earn and Order & Earn requests appear here as buyers pay. Check back soon.');
     var taskHtml = tasks.length ? tasks.map(function (r) { return card(r, true); }).join('') : UI.empty('Nothing accepted yet', 'Requests you accept show up here with the payment link, shopping site and delivery address.');
-    var inner = '<div class="spread section__head"><div><h1 class="h1">Pay &amp; Earn</h1><p class="lede">Requests you can fulfil by paying with your own card. You pay, get reimbursed, and earn on top. Requests you made yourself are under <a href="#/market/requests">My requests</a>.</p></div><a class="btn btn--ghost btn--sm" href="#/market/new/pay">Need something paid? Create a request</a></div>' +
+    var inner = '<div class="spread section__head"><div><h1 class="h1">Pay &amp; Earn</h1><p class="lede">Requests you can fulfil by paying with your own card. You pay, get reimbursed, and earn on top. Requests you made yourself are under <a href="/market/requests">My requests</a>.</p></div><a class="btn btn--ghost btn--sm" href="/market/new/pay">Need something paid? Create a request</a></div>' +
       '<div class="tabs"><button class="' + (tab === 'open' ? 'is-on' : '') + '" data-tab="open">Requests to fulfil (' + fit + ')</button>' +
       '<button class="' + (tab === 'tasks' ? 'is-on' : '') + '" data-tab="tasks">Accepted by me (' + tasks.length + ')</button></div>' +
       (tab === 'open' ? openHtml : taskHtml);
@@ -498,7 +498,7 @@
     var mine = M.asHolder(u.id);
 
     var openHtml = !cards.length
-      ? UI.empty('Add a card to start earning', 'Tell us which benefits your cards carry (bank and variant only). We then show requests they can fulfil.', 'Add a card', '#/market/cards')
+      ? UI.empty('Add a card to start earning', 'Tell us which benefits your cards carry (bank and variant only). We then show requests they can fulfil.', 'Add a card', '/market/cards')
       : open.length ? '<div class="stack">' + open.map(jobCard).join('') + '</div>' : UI.empty('No open requests right now', 'New ones appear here as buyers pay. Check back soon.');
 
     var inner = '<div class="section__head"><h1 class="h1">Earn &amp; Alerts</h1><p class="lede">Pick up requests your cards can fulfil. You pay with your own card, get reimbursed, and earn the service fee.</p></div>' +
@@ -506,13 +506,13 @@
       '<div class="grid g-3" style="margin-bottom:24px">' +
       '<div class="stat stat--accent"><span class="stat__k">Wallet available</span><span class="stat__v">' + money(wal.available) + '</span><span class="stat__sub">' + money(wal.pending) + ' on the way</span></div>' +
       '<div class="stat"><span class="stat__k">Trust score</span><span class="stat__v">' + M.trust(u.id) + '</span><span class="stat__sub">Rating ' + (M.rating(u.id).count ? M.rating(u.id).avg.toFixed(1) + ' (' + M.rating(u.id).count + ')' : 'none yet') + '</span></div>' +
-      '<div class="stat"><span class="stat__k">KYC</span><span class="stat__v" style="font-size:1.2rem">' + (kyc ? kyc.status.charAt(0) + kyc.status.slice(1).toLowerCase() : 'Not started') + '</span><span class="stat__sub"><a href="#/market/wallet">Needed before your first payout</a></span></div></div>' +
+      '<div class="stat"><span class="stat__k">KYC</span><span class="stat__v" style="font-size:1.2rem">' + (kyc ? kyc.status.charAt(0) + kyc.status.slice(1).toLowerCase() : 'Not started') + '</span><span class="stat__sub"><a href="/market/wallet">Needed before your first payout</a></span></div></div>' +
       '<div class="tabs"><button class="' + (tab === 'open' ? 'is-on' : '') + '" data-tab="open">Open requests (' + open.filter(function (o) { return o.eligible; }).length + ')</button>' +
       '<button class="' + (tab === 'jobs' ? 'is-on' : '') + '" data-tab="jobs">My tasks (' + mine.length + ')</button></div>' +
       (tab === 'open' ? openHtml : requestList(mine, UI.empty('No tasks yet', 'Accepted requests show up here.'), false));
 
     return {
-      title: 'Earn & Alerts | Share & Earn | Card Crest', html: shell(w.location.hash.indexOf('#/dashboard/earn') === 0 ? '/dashboard/earn' : '/market/earn', inner),
+      title: 'Earn & Alerts | Share & Earn | Card Crest', html: shell(w.location.pathname.indexOf('/dashboard/earn') === 0 ? '/dashboard/earn' : '/market/earn', inner),
       mount: function (root) {
         fresh(root); onChange(root, w.CC.Router.refresh);
         /* live alerts: sound switch, desktop alert permission, and a gentle refresh as a safety net */
@@ -554,7 +554,7 @@
             M.load().then(function () { if (alive() && dataSig() !== before) w.CC.Router.refresh(); });
           }, 20000);
         }
-        root.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { w.CC.Router.go((w.location.hash.indexOf('#/dashboard/earn') === 0 ? '#/dashboard/earn' : '#/market/earn') + '?t=' + b.dataset.tab); }; });
+        root.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { w.CC.Router.go((w.location.pathname.indexOf('/dashboard/earn') === 0 ? '/dashboard/earn' : '/market/earn') + '?t=' + b.dataset.tab); }; });
         bindAccept(root);
       }
     };
@@ -651,15 +651,15 @@
     /* cards saved from the catalog (Credit cards > Save card) live here too, so there is one place for your cards */
     var savedList = C.saved(u.id).map(function (sv) { return { sv: sv, card: C.byId(sv.cardId) }; }).filter(function (x) { return x.card; });
     var savedHtml = '<div class="section__head" style="margin-top:34px"><div><h2 class="h2">Saved from the catalog</h2>' +
-      '<p class="lede">Cards you saved while browsing, up to ' + C.MAX_SAVED + '. <a href="#/cards">Browse credit cards</a></p></div></div>' +
+      '<p class="lede">Cards you saved while browsing, up to ' + C.MAX_SAVED + '. <a href="/cards">Browse credit cards</a></p></div></div>' +
       (savedList.length ? '<div class="stack">' + savedList.map(function (x) {
         var b = C.bank(x.card.bank);
-        return '<div class="panel" data-saved="' + x.card.id + '"><div class="spread" style="gap:18px; flex-wrap:wrap; align-items:center">' + cardPic(x.card) + '<div style="flex:1; min-width:200px"><h3 class="h3"><a href="#/cards/' + x.card.id + '">' + esc(x.card.name) + '</a></h3>' +
+        return '<div class="panel" data-saved="' + x.card.id + '"><div class="spread" style="gap:18px; flex-wrap:wrap; align-items:center">' + cardPic(x.card) + '<div style="flex:1; min-width:200px"><h3 class="h3"><a href="/cards/' + x.card.id + '">' + esc(x.card.name) + '</a></h3>' +
           '<div class="small muted">' + esc(b ? b.name : '') + (x.sv.primary ? ' &middot; primary' : '') + '</div></div>' +
-          '<div class="row"><a class="btn btn--ghost btn--xs" href="#/cards/' + x.card.id + '">Benefits</a><button class="btn btn--danger btn--xs" data-unsave>Remove</button></div></div></div>';
+          '<div class="row"><a class="btn btn--ghost btn--xs" href="/cards/' + x.card.id + '">Benefits</a><button class="btn btn--danger btn--xs" data-unsave>Remove</button></div></div></div>';
       }).join('') + '</div>' : '<p class="muted">Nothing saved yet. Use "Save card" on any card page.</p>');
     inner += savedHtml;
-    return { title: 'Add card | Share & Earn | Card Crest', html: shell(w.location.hash.indexOf('#/dashboard/cards') === 0 ? '/dashboard/cards' : '/market/cards', inner),
+    return { title: 'Add card | Share & Earn | Card Crest', html: shell(w.location.pathname.indexOf('/dashboard/cards') === 0 ? '/dashboard/cards' : '/market/cards', inner),
       mount: function (root) {
         fresh(root);
         root.querySelector('#addCard').onclick = function () { cardEditor(null); };
@@ -731,7 +731,7 @@
           return '<tr><td>' + dt(e.at) + '</td><td>' + kind + (e.note ? '<div class="small muted">' + esc(e.note) + '</div>' : '') + '</td><td class="num" style="color:' + (amt < 0 ? 'var(--danger)' : 'inherit') + '"><strong>' + (amt < 0 ? '−' : '+') + money(Math.abs(amt)) + '</strong></td></tr>';
         }).join('') + '</tbody></table></div></div>' : '<p class="muted">Earnings appear here when your requests complete.</p>');
 
-    return { title: 'Wallet & KYC | Card Crest', html: shell(w.location.hash.indexOf('#/market/wallet') === 0 ? '/market/wallet' : '/rewards', inner),
+    return { title: 'Wallet & KYC | Card Crest', html: shell(w.location.pathname.indexOf('/market/wallet') === 0 ? '/market/wallet' : '/rewards', inner),
       mount: function (root) {
         fresh(root); onChange(root, w.CC.Router.refresh);
         var kg = root.querySelector('#k-go');
@@ -925,7 +925,7 @@
     var u = Auth.current(), r = M.request(params.id);
     var admin = u.role === 'admin';
     if (!r || !(r.buyerId === u.id || r.cardholderId === u.id || admin)) {
-      return { title: 'Request | Card Crest', html: '<div class="wrap section">' + UI.empty('Request not found', 'It may belong to another account, or it was removed.', 'Back to Share & Earn', '#/market') + '</div>',
+      return { title: 'Request | Card Crest', html: '<div class="wrap section">' + UI.empty('Request not found', 'It may belong to another account, or it was removed.', 'Back to Share & Earn', '/market') + '</div>',
         mount: function (root) { fresh(root); } };
     }
     var isBuyer = r.buyerId === u.id, isHolder = r.cardholderId === u.id, x = r.details || {}, s = r.feeSnapshot;
@@ -953,7 +953,7 @@
     var dispute = M.dispute(r.id);
     var adj = r.actual != null && r.module !== 'LOUNGE' ? Core.adjust(s, r.actual) : null;
 
-    var html = '<div class="wrap section--tight"><a class="btn btn--link small" href="' + (isHolder && !isBuyer ? '#/market/earn?t=jobs' : '#/market/requests') + '">← Back</a>' +
+    var html = '<div class="wrap section--tight"><a class="btn btn--link small" href="' + (isHolder && !isBuyer ? '/market/earn?t=jobs' : '/market/requests') + '">← Back</a>' +
       '<div class="spread" style="margin:12px 0 22px; gap:14px; flex-wrap:wrap"><div><span class="badge badge--info">' + MODS[r.module].short + '</span> ' + badge(r.status) +
       '<h1 class="h1" style="margin-top:10px">' + esc(titleOf(r)) + '</h1><p class="lede">' + esc(subOf(r)) + '</p></div></div>' +
       (r.status === 'DISPUTED' && dispute ? '<div class="note note--warn" style="margin-bottom:18px"><strong>Dispute open.</strong> ' + esc(dispute.note) + '</div>' : '') +
@@ -967,7 +967,7 @@
       (proofs.length ? '<div class="panel"><h2 class="h3" style="margin-bottom:12px">Proofs</h2><div class="mk-proofs" id="proofs">' + proofs.map(function (p) {
         return '<figure data-p="' + p.id + '"><a target="_blank" rel="noopener noreferrer"><img alt="' + esc(p.name) + '"></a><figcaption class="small muted">' + (p.kind === 'EVIDENCE' ? 'Buyer evidence' : 'Cardholder proof') + '</figcaption></figure>'; }).join('') + '</div></div>' : '') +
       '</div><aside class="detail__side"><div class="stack">' +
-      '<div class="panel" id="actions"><h2 class="h3" style="margin-bottom:12px">What next</h2>' + (admin && !isBuyer && !isHolder ? '<p class="muted">You are viewing as staff. Manage this from the admin panel.</p><a class="btn btn--soft btn--sm" href="#/admin/market">Open admin</a>' : actionBox(r, u)) + '</div>' +
+      '<div class="panel" id="actions"><h2 class="h3" style="margin-bottom:12px">What next</h2>' + (admin && !isBuyer && !isHolder ? '<p class="muted">You are viewing as staff. Manage this from the admin panel.</p><a class="btn btn--soft btn--sm" href="/admin/market">Open admin</a>' : actionBox(r, u)) + '</div>' +
       (r.cardholderId && (isBuyer || isHolder || admin) ? '<div class="panel" id="chat"><h2 class="h3" style="margin-bottom:10px">Chat</h2><div class="mk-chat" id="chatLog"></div>' +
         (['REFUNDED', 'CANCELLED', 'EXPIRED'].indexOf(r.status) < 0 ? '<form class="row" id="chatForm" style="margin-top:10px; gap:8px"><input id="chatIn" maxlength="500" placeholder="Write a message" autocomplete="off" style="flex:1"><button class="btn btn--primary btn--sm">Send</button></form><p class="small" id="chatLeft" style="margin-top:8px; font-weight:600"></p><div class="note note--warn" style="margin-top:8px; padding:8px 11px; font-size:.74rem; line-height:1.4"><strong>Never share personal or contact details.</strong> No phone, email, address, CVV, OTP or bank details. Only the last 4 digits of your card.</div>' : '') + '</div>' : '') +
       localHelper(r) + '</div></aside></div></div>';

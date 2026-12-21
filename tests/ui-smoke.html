@@ -15,7 +15,7 @@
   var cw, D;
   function q(sel) { return D.querySelector(sel); }
   function txt() { return D.getElementById('view').innerText; }
-  async function go(hash) { cw.location.hash = hash; await sleep(350); }
+  async function go(hash) { cw.history.pushState(null, '', hash.replace(/^#/, '')); cw.CC.Router.refresh(); await sleep(350); }
   async function until(fn, ms) { var t = Date.now(); while (Date.now() - t < (ms || 3000)) { try { if (fn()) return true; } catch (e) {} await sleep(60); } return false; }
   function set(sel, v) { var el = q(sel); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
   function click(sel) { var el = typeof sel === 'string' ? q(sel) : sel; el.click(); }
@@ -34,7 +34,7 @@
       /* every marketplace route renders */
       var routes = ['#/market', '#/market/new/lounge', '#/market/new/movie', '#/market/new/order', '#/market/new/pay', '#/market/requests', '#/market/earn', '#/market/cards', '#/market/wallet', '#/market/r/none'];
       for (var i = 0; i < routes.length; i++) { await go(routes[i]); ok(txt().length > 40 && !/could not load/i.test(txt()), 'route renders: ' + routes[i]); }
-      await go('#/'); ok(q('.hdr__nav a[href="#/market"]') !== null, 'header has a Share & Earn link');
+      await go('#/'); ok(q('.hdr__nav a[href="/market"]') !== null, 'header has a Share & Earn link');
       await go('#/market/earn'); ok(!!q('#soundBtn') && /Live alerts are on/.test(txt()), 'Earn page shows the live alerts bar with a sound switch');
       await go('#/dashboard/transactions'); ok(D.querySelectorAll('table.tbl .logo-badge--img img').length > 0 && D.querySelectorAll('table.tbl .logo-badge--img img').length === D.querySelectorAll('table.tbl tbody tr').length - D.querySelectorAll('table.tbl tbody tr.pg-hide').length, 'every transaction row shows the store logo');
       /* card applications: sent to the bank's site with Card Crest's partner code attached */
@@ -44,14 +44,14 @@
       await go('#/cards/' + card0.id); click('[data-apply]');
       ok(await until(function () { return q('.modal [data-yes]'); }) && /partner code is attached/.test(q('.modal').innerText), 'Apply for this card says the bank gets Card Crest\u2019s partner code');
       click('.modal [data-yes]');
-      ok(await until(function () { return /\/apply\/.*go=1/.test(cw.location.hash) && q('#shopGo'); }), 'if the window is blocked, the hand-over screen takes the tab to the bank');
+      ok(await until(function () { return /\/apply\/.*go=1/.test(cw.location.pathname + cw.location.search) && q('#shopGo'); }), 'if the window is blocked, the hand-over screen takes the tab to the bank');
       var app0 = cw.CC.Store.get('applications')[0], au = cw.CC.Applications.trackedUrl(app0);
       ok(au.indexOf('ref=CC-EMP-77') > -1 && au.indexOf('cc_click=' + app0.id) > -1 && /^https:\/\/www\./.test(au) && /credit-card/.test(au.split('?')[0]) && opens2[0] === au, 'the bank link carries the partner code and the application reference: ' + au);
       click('#goStay'); await sleep(200);
       ok(/Your application is linked to Card Crest/.test(txt()) && /CC-EMP-77/.test(txt()), 'the application page shows the partner code that is attached');
       var before = cw.CC.Store.get('applications').length;
       await go('#/cards/' + card0.id); click('[data-apply]'); await until(function () { return q('.modal [data-yes]'); }); click('.modal [data-yes]');
-      ok(await until(function () { return /#\/apply\/[^?]+$/.test(cw.location.hash); }) && cw.CC.Store.get('applications').length === before, 'applying again for the same card picks up the open application, not a duplicate');
+      ok(await until(function () { return /^\/apply\/[^?]+$/.test(cw.location.pathname); }) && cw.CC.Store.get('applications').length === before, 'applying again for the same card picks up the open application, not a duplicate');
       /* pages that were replaced must stop listening, or they pile up and make the screen jitter */
       for (var k = 0; k < 6; k++) { await go('#/market/earn'); await go('#/market/requests'); }
       var calls = 0, realOpen = cw.CC.Market.openFor;
@@ -66,14 +66,14 @@
       click('[data-activate-store]');
       ok(await until(function () { return q('.modal [data-go]'); }), 'activating a store offer asks to continue to the store');
       click('.modal [data-go]');
-      ok(await until(function () { return /\/shop\/.*go=1/.test(cw.location.hash) && q('#shopGo'); }), 'if the window is blocked, a "Taking you to Flipkart" screen takes over');
+      ok(await until(function () { return /\/shop\/.*go=1/.test(cw.location.pathname + cw.location.search) && q('#shopGo'); }), 'if the window is blocked, a "Taking you to Flipkart" screen takes over');
       ok(/Taking you to Flipkart/.test(txt()) && !!q('#goNow') && !!q('#goTab') && !!q('#goStay'), 'it offers go now, new tab, or stay');
       var tx = cw.CC.Store.get('transactions')[0], tu = cw.CC.Cashback.trackedUrl(tx);
       ok(/flipkart\.com/.test(tu) && tu.indexOf('cc_click=' + tx.id) > -1 && opens[0][0] === tu, 'the store link carries the tracking reference: ' + tu);
       click('#goStay'); await sleep(200);
       ok(!q('#shopGo') && /Shop at Flipkart/.test(txt()) && /Cashback tracking is on/.test(txt()), 'staying shows the shopping session page');
       await go('#/stores/flipkart'); click('[data-activate-store]'); await until(function () { return q('.modal [data-go]'); }); click('.modal [data-go]');
-      ok(await until(function () { return /#\/shop\/[^?]+$/.test(cw.location.hash); }) && !q('#shopGo'), 'when the window opens, Card Crest stays on the shopping session instead');
+      ok(await until(function () { return /^\/shop\/[^?]+$/.test(cw.location.pathname); }) && !q('#shopGo'), 'when the window opens, Card Crest stays on the shopping session instead');
       ok(/popup=yes/.test(opens[1][2]) && opens[1][1] === 'cardcrest-store', 'the store opens in a named Card Crest shopping window');
       await sleep(13000); ok(/tracked|Tracked/.test(q('#shopStatus').innerText), 'the session follows the order live as its status moves on');
 
@@ -99,8 +99,8 @@
       click('#mkGo');
       ok(await until(function () { return q('.modal [data-ok]'); }), 'payment modal opens after creating the request');
       click('.modal [data-ok]');
-      ok(await until(function () { return /\/market\/r\//.test(cw.location.hash); }), 'paying opens the request page');
-      var reqHash = cw.location.hash;
+      ok(await until(function () { return /\/market\/r\//.test(cw.location.pathname); }), 'paying opens the request page');
+      var reqHash = cw.location.pathname;
       ok(/Open for cardholders/.test(txt()), 'request is open for cardholders after payment');
 
       /* test cardholder accepts and uploads proof, buyer confirms */
@@ -137,7 +137,7 @@
       set('#f-count', '3'); ok(/exactly 2 seats/.test(q('#mkQuote').innerText), 'three seats are refused');
       set('#f-count', '2'); click('#mkGo');
       await until(function () { return q('.modal [data-ok]'); }); click('.modal [data-ok]');
-      await until(function () { return /\/market\/r\//.test(cw.location.hash); });
+      await until(function () { return /\/market\/r\//.test(cw.location.pathname); });
       click('[data-help="accept"]'); await sleep(300);
       click('[data-help="proof-high"]'); await sleep(400);
       ok(/top-up is due/i.test(txt()) && q('[data-act="topup"]') && !q('[data-act="confirm"]'), 'higher price asks for a top-up and blocks confirm');
@@ -154,7 +154,7 @@
       set('#c-bank', 'hdfc'); set('#c-var', 'Regalia');
       D.querySelector('.mk-ben[data-kind="LOUNGE_DOM"] [data-on]').click();
       click('.modal [data-save]'); await sleep(300);
-      if (cw.location.hash !== '#/market/cards') await go('#/market/cards');   // a card added while requests are waiting jumps to the open requests
+      if (cw.location.pathname !== '/market/cards') await go('#/market/cards');   // a card added while requests are waiting jumps to the open requests
       ok(/Regalia/.test(txt()), 'a benefit card can be added');
       await go('#/market/wallet'); ok(/Withdraw money/.test(txt()) && /KYC/.test(txt()), 'wallet page shows one withdraw panel and KYC');
 
@@ -227,7 +227,7 @@
       cw.CC.Store.set('session', 'u-001'); cw.CC.App.paintAuth();
       cw.CC.Cards.save('u-001', 'axis-bank');
       await go('#/dashboard/cards');
-      ok(cw.location.hash === '#/market/cards', 'My cards now opens My benefit cards');
+      ok(cw.location.pathname === '/market/cards', 'My cards now opens My benefit cards');
       await sleep(300); ok(/Saved from the catalog/.test(txt()) && /Axis Bank Credit Card/.test(txt()) && !/NaN/.test(txt()), 'My benefit cards also lists cards saved from the catalog');
       await go('#/cards/axis-bank');
       ok(!/could not load/.test(txt()) && /Earn ₹1,300 when approved/.test(txt()), 'a partner card has a working Benefits page');
