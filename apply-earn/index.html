@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Apply &amp; Earn | Card Crest</title>
+<meta name="description" content="Apply for a credit card through Card Crest and earn a cash reward in your wallet when the bank approves it.">
+<link rel="canonical" href="https://cardcrest.in/apply-earn">
+<meta property="og:title" content="Apply &amp; Earn | Card Crest">
+<meta property="og:description" content="Apply for a credit card through Card Crest and earn a cash reward in your wallet when the bank approves it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cardcrest.in/apply-earn">
+<meta property="og:site_name" content="Card Crest">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Apply &amp; Earn | Card Crest">
+<meta name="twitter:description" content="Apply for a credit card through Card Crest and earn a cash reward in your wallet when the bank approves it.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cardcrest.in/#org",
+      "name": "Card Crest",
+      "url": "https://cardcrest.in/",
+      "logo": "https://cardcrest.in/assets/logo-mark.png",
+      "email": "support@cardcrest.in"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cardcrest.in/#website",
+      "name": "Card Crest",
+      "url": "https://cardcrest.in/",
+      "publisher": { "@id": "https://cardcrest.in/#org" }
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#ffffff">
+<script>try{var t=localStorage.getItem("cc.theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<script>
+/* The link in the sign-up email lands here with tokens in the address. Catch it before anything else reads the address, so the
+   person sees "Your email id confirmed!" instead of a 404 page. Password-reset links are left alone. */
+(function(){try{
+  var h=new URLSearchParams((location.hash||'').replace(/^#\/?/,'')), q=new URLSearchParams(location.search||'');
+  var type=h.get('type')||q.get('type')||'', err=h.get('error')||q.get('error');
+  if(type==='recovery') return;
+  if(err){ sessionStorage.setItem('cc.confirm','error'); history.replaceState(null,'','/confirmed'); }
+  else if(h.get('access_token')&&(type==='signup'||type==='email'||type==='invite')){ sessionStorage.setItem('cc.confirm','ok'); history.replaceState(null,'','/confirmed'); }
+  else if(q.get('code')){ sessionStorage.setItem('cc.confirm','pending'); }
+}catch(e){}})();
+</script>
+<link rel="icon" href="/assets/logo-mark-64.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-mark.png?v=2">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&amp;family=Outfit:wght@600;700;800;900&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/css/global.css?v=20261328">
+<link rel="stylesheet" href="/css/components.css?v=20261231">
+<link rel="stylesheet" href="/css/pages.css?v=20261337">
+<link rel="stylesheet" href="/css/home.css?v=20261407">
+<link rel="stylesheet" href="/css/responsive.css?v=20261408">
+<link rel="stylesheet" href="/css/app-look.css?v=20261406">
+</head>
+<body>
+
+<a class="skip-link" href="#view">Skip to content</a>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href="/" aria-label="Card Crest home">
+      <img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt="">
+      <span class="brand__txt"><span class="brand__word">Card<em>Crest</em></span></span>
+    </a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <a class="nav-main" href="/market"><span class="nav-main__dot" aria-hidden="true"></span>Share &amp; Earn <svg class="nav-main__bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"></path></svg></a>
+      <a href="/market/new/lounge" data-service="lounge">Lounge</a>
+      <a href="/market/new/movie" data-service="movie">Movies</a>
+      <a href="/market/pay-earn" data-service="pay">Pay &amp; Earn</a>
+      <a href="/market/new/order" data-service="order">Order &amp; Earn</a>
+      <a href="/cards">Credit cards</a>
+      <a href="/offers">Offers</a>
+      <a href="/rewards">Rewards</a>
+      <a href="/refer">Refer &amp; earn</a>
+    </nav>
+
+    <div class="hdr__act">
+      <div class="search" role="search">
+        <svg viewBox="0 0 20 20" class="search__i" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+        <input id="globalSearch" type="search" placeholder="Search cards, lounges, offers..." aria-label="Search Card Crest" autocomplete="off">
+        <div class="search__panel" id="searchPanel" hidden=""></div>
+      </div>
+
+      <button class="theme-btn" type="button" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <div id="authSlot" class="hdr__auth"><a class="btn btn--ghost btn--sm" href="/login">Sign in</a><a class="btn btn--primary btn--sm" href="/signup">Sign up</a></div>
+
+      <button class="hdr__burger" id="burger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden="">
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="sheet__head">
+      <a class="brand" href="/" aria-label="Card Crest home"><img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt=""><span class="brand__word">Card<em>Crest</em></span></a>
+      <button class="theme-btn" type="button" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <button class="icon-btn" id="sheetClose" aria-label="Close menu">×</button>
+    </div>
+    <nav class="sheet__nav" aria-label="Mobile">
+      <a href="/login" id="sheetLogin">Sign in</a>
+      <a class="nav-main" href="/market"><span class="nav-main__dot" aria-hidden="true"></span>Share &amp; Earn <svg class="nav-main__bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"></path></svg></a>
+      <a href="/market/new/lounge" data-service="lounge">Lounge</a>
+      <a href="/market/new/movie" data-service="movie">Movies</a>
+      <a href="/market/pay-earn" data-service="pay">Pay &amp; Earn</a>
+      <a href="/market/new/order" data-service="order">Order &amp; Earn</a>
+      <a href="/cards">Credit cards</a>
+      <a href="/apply-earn">Apply &amp; Earn</a>
+      <a href="/compare">Compare cards</a>
+      <a href="/offers">Cashback offers</a>
+      <a href="/stores">Stores</a>
+      <a href="/rewards">Rewards wallet</a>
+      <a href="/eligibility">Check eligibility</a>
+      <a href="/calculator">Card value calculator</a>
+      <a href="/refer">Refer &amp; earn</a>
+      <a href="/dashboard/applications">Applications</a>
+      <a href="/dashboard/transactions">Transactions</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/help">Help &amp; support</a>
+      <a href="/profile">Settings</a>
+      <a href="/admin" id="sheetAdmin" hidden="">Admin panel</a>
+    </nav>
+  </div>
+</div>
+
+<main id="view" tabindex="-1"><div class="wrap section--tight"><div class="section__head"><span class="eyebrow">Apply &amp; Earn</span><h1 class="h1">Get a credit card. <em>Get paid for it.</em></h1><p class="lede">Apply for any card below through Card Crest. When the bank approves it, a cash reward lands in your Card Crest wallet. You can redeem it from ₹250.</p></div><div class="flow" style="margin-bottom:30px"><div class="flow__i"><h3 class="h3">Pick a card</h3><p>Each card shows the reward you earn if it is approved.</p></div><div class="flow__i"><h3 class="h3">Apply on the bank’s site</h3><p>Card Crest sends you to the bank with our partner code attached.</p></div><div class="flow__i"><h3 class="h3">The bank approves</h3><p>Approval, limit and pricing are decided by the bank.</p></div><div class="flow__i"><h3 class="h3">Your reward is added</h3><p>It shows in Rewards and Transactions the moment we confirm the approval.</p></div></div><div class="stack" style="gap:12px; margin-bottom:20px"><input type="search" id="aeSearch" placeholder="Search by card or bank" aria-label="Search cards" style="max-width:460px"><div class="chip-row" id="aeChips"><button class="chip is-on" data-b="all">All banks</button><button class="chip" data-b="hsbc">HSBC</button><button class="chip" data-b="axis">Axis</button><button class="chip" data-b="sbi">SBI</button><button class="chip" data-b="hdfc">HDFC</button><button class="chip" data-b="au">AU</button><button class="chip" data-b="yes">YES</button><button class="chip" data-b="kiwi">Kiwi</button><button class="chip" data-b="indusind">IndusInd</button><button class="chip" data-b="idfc">IDFC</button><button class="chip" data-b="icici">ICICI</button><button class="chip" data-b="rbl">RBL</button><button class="chip" data-b="federal">Federal</button><button class="chip" data-b="sbm">SBM</button><button class="chip" data-b="bob">BoB</button></div></div><div class="ae-grid" id="aeGrid"><div class="panel ae-tile" data-b="hsbc" data-q="hsbc credit card hsbc india"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=hsbc.co.in" alt="HSBC India logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>HSBC Credit Card</strong><div class="small muted">HSBC India</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹2,300</b></div><button class="btn btn--primary btn--block" data-card="hsbc-credit">Apply &amp; Earn ₹2,300</button></div><div class="panel ae-tile" data-b="axis" data-q="axis bank credit card axis bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=axisbank.com" alt="Axis Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>Axis Bank Credit Card</strong><div class="small muted">Axis Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹1,300</b></div><button class="btn btn--primary btn--block" data-card="axis-bank">Apply &amp; Earn ₹1,300</button></div><div class="panel ae-tile" data-b="sbi" data-q="sbi credit card sbi card"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=sbicard.com" alt="SBI Card logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>SBI Credit Card</strong><div class="small muted">SBI Card</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹1,300</b></div><button class="btn btn--primary btn--block" data-card="sbi-credit">Apply &amp; Earn ₹1,300</button></div><div class="panel ae-tile" data-b="hdfc" data-q="hdfc bank credit card hdfc bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=hdfcbank.com" alt="HDFC Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>HDFC Bank Credit Card</strong><div class="small muted">HDFC Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹1,300</b></div><button class="btn btn--primary btn--block" data-card="hdfc-bank">Apply &amp; Earn ₹1,300</button></div><div class="panel ae-tile" data-b="au" data-q="au bank credit card au small finance bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=aubank.in" alt="AU Small Finance Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>AU Bank Credit Card</strong><div class="small muted">AU Small Finance Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹1,000</b></div><button class="btn btn--primary btn--block" data-card="au-bank">Apply &amp; Earn ₹1,000</button></div><div class="panel ae-tile" data-b="yes" data-q="yes pop plus credit card yes bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=yesbank.in" alt="YES Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>YES POP Plus Credit Card</strong><div class="small muted">YES Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹1,000</b></div><button class="btn btn--primary btn--block" data-card="yes-pop-plus">Apply &amp; Earn ₹1,000</button></div><div class="panel ae-tile" data-b="kiwi" data-q="kiwi credit card kiwi"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=gokiwi.in" alt="Kiwi logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>Kiwi Credit Card</strong><div class="small muted">Kiwi</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹950</b></div><button class="btn btn--primary btn--block" data-card="kiwi-credit">Apply &amp; Earn ₹950</button></div><div class="panel ae-tile" data-b="yes" data-q="rio yes bank credit card yes bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=yesbank.in" alt="YES Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>RIO YES Bank Credit Card</strong><div class="small muted">YES Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹850</b></div><button class="btn btn--primary btn--block" data-card="rio-yes">Apply &amp; Earn ₹850</button></div><div class="panel ae-tile" data-b="indusind" data-q="indusind bank credit card indusind bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=indusind.com" alt="IndusInd Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>IndusInd Bank Credit Card</strong><div class="small muted">IndusInd Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹800</b></div><button class="btn btn--primary btn--block" data-card="indusind-credit">Apply &amp; Earn ₹800</button></div><div class="panel ae-tile" data-b="idfc" data-q="idfc first bank credit card idfc first bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=idfcfirstbank.com" alt="IDFC FIRST Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>IDFC FIRST Bank Credit Card</strong><div class="small muted">IDFC FIRST Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹800</b></div><button class="btn btn--primary btn--block" data-card="idfc-bank">Apply &amp; Earn ₹800</button></div><div class="panel ae-tile" data-b="icici" data-q="icici bank coral card icici bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=icicibank.com" alt="ICICI Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>ICICI Bank Coral Card</strong><div class="small muted">ICICI Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹800</b></div><button class="btn btn--primary btn--block" data-card="icici-coral">Apply &amp; Earn ₹800</button></div><div class="panel ae-tile" data-b="rbl" data-q="rbl bank credit card rbl bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=rblbank.com" alt="RBL Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>RBL Bank Credit Card</strong><div class="small muted">RBL Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹700</b></div><button class="btn btn--primary btn--block" data-card="rbl-bank">Apply &amp; Earn ₹700</button></div><div class="panel ae-tile" data-b="axis" data-q="axis lic credit card axis bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=axisbank.com" alt="Axis Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>Axis LIC Credit Card</strong><div class="small muted">Axis Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹600</b></div><button class="btn btn--primary btn--block" data-card="axis-lic">Apply &amp; Earn ₹600</button></div><div class="panel ae-tile" data-b="indusind" data-q="indusind bajaj tiger credit card indusind bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=indusind.com" alt="IndusInd Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>IndusInd Bajaj Tiger Credit Card</strong><div class="small muted">IndusInd Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹400</b></div><button class="btn btn--primary btn--block" data-card="indusind-bajaj-tiger">Apply &amp; Earn ₹400</button></div><div class="panel ae-tile" data-b="federal" data-q="federal bank credit card federal bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=federalbank.co.in" alt="Federal Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>Federal Bank Credit Card</strong><div class="small muted">Federal Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹400</b></div><button class="btn btn--primary btn--block" data-card="federal-bank">Apply &amp; Earn ₹400</button></div><div class="panel ae-tile" data-b="sbm" data-q="sbm magnet credit card sbm bank india"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=sbm.bank.in" alt="SBM Bank India logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>SBM Magnet Credit Card</strong><div class="small muted">SBM Bank India</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹400</b></div><button class="btn btn--primary btn--block" data-card="sbm-magnet">Apply &amp; Earn ₹400</button></div><div class="panel ae-tile" data-b="au" data-q="au nomo fd card au small finance bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=aubank.in" alt="AU Small Finance Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>AU NOMO FD Card</strong><div class="small muted">AU Small Finance Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹300</b></div><button class="btn btn--primary btn--block" data-card="au-nomo-fd">Apply &amp; Earn ₹300</button></div><div class="panel ae-tile" data-b="icici" data-q="icici bank platinum card icici bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=icicibank.com" alt="ICICI Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>ICICI Bank Platinum Card</strong><div class="small muted">ICICI Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹250</b></div><button class="btn btn--primary btn--block" data-card="icici-platinum">Apply &amp; Earn ₹250</button></div><div class="panel ae-tile" data-b="bob" data-q="bank of baroda credit card bank of baroda"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=bobcard.co.in" alt="Bank of Baroda logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>Bank of Baroda Credit Card</strong><div class="small muted">Bank of Baroda</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹250</b></div><button class="btn btn--primary btn--block" data-card="bob-credit">Apply &amp; Earn ₹250</button></div><div class="panel ae-tile" data-b="idfc" data-q="idfc first earn (fd card) idfc first bank"><div class="row" style="gap:12px"><span class="bank-logo bank-logo--md"><img src="https://www.google.com/s2/favicons?sz=128&amp;domain=idfcfirstbank.com" alt="IDFC FIRST Bank logo" loading="lazy" onerror="this.parentNode.classList.add('is-fallback');this.remove()"></span><div><strong>IDFC FIRST EARN (FD Card)</strong><div class="small muted">IDFC FIRST Bank</div></div></div><div class="ae-tile__r"><span class="small muted">You earn when approved</span><b>₹200</b></div><button class="btn btn--primary btn--block" data-card="idfc-first-earn-fd">Apply &amp; Earn ₹200</button></div></div><div id="aeNone" class="empty" hidden="" style="margin-top:20px"><div class="empty__t">No card matches</div><p class="empty__d">Try another bank or clear the search.</p></div><div class="note" style="margin-top:26px"><strong>Good to know.</strong> Rewards are paid once per approved application and only when the bank confirms the approval. Card Crest is not a lender: fees, benefits, limit and eligibility are set by each bank, so check them on the bank’s page before you apply. Up to ₹2,300 on the HSBC Credit Card, and ₹15,900 across all 20 cards.</div></div></main>
+
+<footer class="ftr">
+  <div class="wrap ftr__in">
+    <div class="ftr__brand">
+      <a class="brand" href="/" aria-label="Card Crest home"><img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt=""><span class="brand__txt"><span class="brand__word">Card<em>Crest</em></span></span></a>
+      <p>Enjoy card perks, even without the card. We help you find the card that returns the most value for the way you actually spend.</p>
+      <p class="ftr__legal-note">Card Crest is a discovery and comparison platform, not a bank or a lender. All figures are estimates. Approval, cashback and benefits are subject to the terms of the issuing bank or merchant.</p>
+    </div>
+    <div class="ftr__col">
+      <h4>Cards</h4>
+      <a href="/cards">Credit cards</a>
+      <a href="/apply-earn">Apply &amp; Earn</a>
+      <a href="/compare">Compare cards</a>
+      <a href="/calculator">Card value calculator</a>
+      <a href="/eligibility">Check eligibility</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Rewards</h4>
+      <a href="/offers">Cashback offers</a>
+      <a href="/stores">Stores</a>
+      <a href="/market">Share &amp; Earn</a>
+      <a href="/rewards">Rewards wallet</a>
+      <a href="/refer">Refer &amp; earn</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Support</h4>
+      <a href="/help">Help centre</a>
+      <a href="/contact">Contact us</a>
+      <a href="/how-it-works">How it works</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Legal</h4>
+      <a href="/legal/privacy">Privacy policy</a>
+      <a href="/legal/terms">Terms of use</a>
+      <a href="/legal/disclaimer">Disclaimer</a>
+      <a href="/legal/cookies">Cookie policy</a>
+    </div>
+  </div>
+  <div class="wrap ftr__office">
+    <div class="ftr__office-text">
+      <h4>Headquarters &amp; corporate office</h4>
+      <p>FTBI, NIT Rourkela<br>Sundargarh District, Odisha – 769008</p>
+      <p class="ftr__office-contact">Phone: <a href="tel:+919135469842">+91 91354 69842</a><br>
+      Support: <a href="mailto:support@cardcrest.in">support@cardcrest.in</a><br>
+      Partnerships: <a href="mailto:business@cardcrest.in">business@cardcrest.in</a></p>
+      <a class="ftr__office-link" href="https://www.google.com/maps/search/?api=1&amp;query=FTBI+NIT+Rourkela+Sundargarh+Odisha+769008" target="_blank" rel="noopener">View on map →</a>
+    </div>
+    <iframe class="ftr__office-map" title="Card Crest headquarters location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=FTBI%20NIT%20Rourkela%20Sundargarh%20Odisha%20769008&amp;z=15&amp;output=embed"></iframe>
+  </div>
+  <div class="wrap ftr__base">
+    <span>© <span id="yr">2026</span> Card Crest. Made in Bengaluru.</span>
+  </div>
+  <div class="wrap ftr__badges">
+    <span class="ftr__badges-label">Trusted &amp; recognised by</span>
+    <div class="ftr__badge-row">
+      <div class="ftr__badge">
+        <span class="ftr__badge-i"><img src="/assets/badges/startup-india.png?v=2" alt="" loading="lazy"></span>
+        <span class="ftr__badge-t">Recognised by<br><b>Startup India</b></span>
+      </div>
+      <div class="ftr__badge">
+        <span class="ftr__badge-i"><img src="/assets/badges/ftbi-nit-rourkela.png?v=1" alt="" loading="lazy"></span>
+        <span class="ftr__badge-t">Incubated at<br><b>FTBI, NIT Rourkela</b></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="/" data-tab="/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a>
+  <a href="/cards" data-tab="/cards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3 10h18" stroke="#fff" stroke-width="1.6"></path></svg><span>Cards</span></a>
+  <a href="/market" data-tab="/market" class="tab-main">
+    <span class="tab-main__i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"></path><path d="M17 17H6l3 3"></path></svg></span><span>Share &amp; Earn</span></a>
+  <a href="/rewards" data-tab="/rewards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 9l7 .6-5.3 4.6L18.2 21 12 17.3 5.8 21l1.5-6.8L2 9.6 9 9z"></path></svg><span>Rewards</span></a>
+  <a href="/dashboard" data-tab="/dashboard">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"></path></svg><span>Account</span></a>
+</nav>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot"></div>
+
+<script defer="" src="/js/data.js?v=20261232"></script>
+<script defer="" src="/js/store.js?v=20261230"></script>
+<script defer="" src="/js/ui.js?v=20261426"></script>
+<script defer="" src="/js/theme.js?v=20261277"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script defer="" src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script defer="" src="/js/config.js?v=20261230"></script>
+<script defer="" src="/js/sync.js?v=20261231"></script>
+<script defer="" src="/js/services/trackerService.js?v=20261310"></script>
+<script defer="" src="/js/services/catalogLive.js?v=20261310"></script>
+<script defer="" src="/js/services/marketCore.js?v=20261405"></script>
+<script defer="" src="/js/services/marketService.js?v=20261410"></script>
+<script defer="" src="/js/services/staffService.js?v=20261328"></script>
+<script defer="" src="/js/services/authService.js?v=20261411"></script>
+<script defer="" src="/js/services/cardService.js?v=20261230"></script>
+<script defer="" src="/js/services/offerService.js?v=20261293"></script>
+<script defer="" src="/js/services/cashbackService.js?v=20261286"></script>
+<script defer="" src="/js/services/rewardService.js?v=20261230"></script>
+<script defer="" src="/js/services/referralService.js?v=20261231"></script>
+<script defer="" src="/js/services/applicationService.js?v=20261286"></script>
+<script defer="" src="/js/services/notificationService.js?v=20261230"></script>
+<script defer="" src="/js/services/supportService.js?v=20261230"></script>
+<script defer="" src="/js/services/searchService.js?v=20261412"></script>
+<script defer="" src="/js/hero.js?v=20261230"></script>
+<script defer="" src="/js/pages/home.js?v=20261413"></script>
+<script defer="" src="/js/pages/cards.js?v=20261414"></script>
+<script defer="" src="/js/pages/offers.js?v=20261415"></script>
+<script defer="" src="/js/pages/account.js?v=20261416"></script>
+<script defer="" src="/js/pages/admin.js?v=20261417"></script>
+<script defer="" src="/js/pages/misc.js?v=20261418"></script>
+<script defer="" src="/js/pages/shop.js?v=20261419"></script>
+<script defer="" src="/js/pages/applyEarn.js?v=20261420"></script>
+<script defer="" src="/js/pages/market.js?v=20261421"></script>
+<script defer="" src="/js/pages/marketAdmin.js?v=20261422"></script>
+<script defer="" src="/js/pages/adminPlus.js?v=20261423"></script>
+<script defer="" src="/js/pages/trackerAdmin.js?v=20261286"></script>
+<script defer="" src="/js/pages/adminApp.js?v=20261335"></script>
+<script defer="" src="/js/pages/staffAdmin.js?v=20261310"></script>
+<script defer="" src="/js/router.js?v=20261424"></script>
+<script defer="" src="/js/app.js?v=20261425"></script>
+<script type="text/javascript" src="https://s.skimresources.com/js/314486X1803290.skimlinks.js"></script><iframe id="skimlinks-pixels-iframe" width="0" height="0" style="display: none;"></iframe>
+
+
+      <div class="razorpay-container" style="z-index: 2147483647; position: fixed; top: 0px; display: none; left: 0px; height: 100%; width: 100%; max-height: 100dvh; overflow-y: visible;"><style>@keyframes rzp-rot{to{transform:rotate(360deg)}}.razorpay-container>iframe{min-height:100%!important}</style><div class="razorpay-backdrop" style="min-height: 100%; transition: 0.3s ease-out; position: fixed; top: 0px; left: 0px; width: 100%; height: 100%;"><span style="text-decoration: none; background: rgb(214, 68, 68); border: 1px dashed white; padding: 3px; opacity: 0; transform: rotate(45deg); transition: opacity 0.3s ease-in; font-family: lato, ubuntu, helvetica, sans-serif; color: white; position: absolute; width: 200px; text-align: center; right: -50px; top: 50px;">Test Mode</span></div><iframe width="100%" height="100%" src="https://api.razorpay.com/v1/checkout/public?traffic_env=production&amp;build=fe0c17f3e9d6c27f5b6e4ea39b10361f2cd27452&amp;checkout_v2=1&amp;new_session=1&amp;run_id=49867327973&amp;rzp_device_id=2.666e61ddbb5a526dc4caf0affd117a4b7dd9c30d.1797850376478.01939522&amp;unified_session_id=UEfdImLoo4XFjW" class="razorpay-checkout-frame" allow="otp-credentials; payment; clipboard-write; publickey-credentials-get https://api.razorpay.com; publickey-credentials-create 'self' https://api.razorpay.com; web-share; camera *; local-network-access 'none'; loopback-network 'none';" style="opacity: 1; height: 100%; position: relative; background: none; display: block; border: 0px transparent; margin: 0px; padding: 0px; z-index: 2;"></iframe></div></body></html>

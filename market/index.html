@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="en" data-theme="light"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover">
+<title>Share &amp; Earn | Card Crest</title>
+<meta name="description" content="Get lounge access, movie offers and card-offer prices, or earn by sharing your card benefits, with escrow-protected payments.">
+<link rel="canonical" href="https://cardcrest.in/market">
+<meta property="og:title" content="Share &amp; Earn | Card Crest">
+<meta property="og:description" content="Get lounge access, movie offers and card-offer prices, or earn by sharing your card benefits, with escrow-protected payments.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cardcrest.in/market">
+<meta property="og:site_name" content="Card Crest">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Share &amp; Earn | Card Crest">
+<meta name="twitter:description" content="Get lounge access, movie offers and card-offer prices, or earn by sharing your card benefits, with escrow-protected payments.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://cardcrest.in/#org",
+      "name": "Card Crest",
+      "url": "https://cardcrest.in/",
+      "logo": "https://cardcrest.in/assets/logo-mark.png",
+      "email": "support@cardcrest.in"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://cardcrest.in/#website",
+      "name": "Card Crest",
+      "url": "https://cardcrest.in/",
+      "publisher": { "@id": "https://cardcrest.in/#org" }
+    }
+  ]
+}
+</script>
+<meta name="theme-color" content="#ffffff">
+<script>try{var t=localStorage.getItem("cc.theme");if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+<script>
+/* The link in the sign-up email lands here with tokens in the address. Catch it before anything else reads the address, so the
+   person sees "Your email id confirmed!" instead of a 404 page. Password-reset links are left alone. */
+(function(){try{
+  var h=new URLSearchParams((location.hash||'').replace(/^#\/?/,'')), q=new URLSearchParams(location.search||'');
+  var type=h.get('type')||q.get('type')||'', err=h.get('error')||q.get('error');
+  if(type==='recovery') return;
+  if(err){ sessionStorage.setItem('cc.confirm','error'); history.replaceState(null,'','/confirmed'); }
+  else if(h.get('access_token')&&(type==='signup'||type==='email'||type==='invite')){ sessionStorage.setItem('cc.confirm','ok'); history.replaceState(null,'','/confirmed'); }
+  else if(q.get('code')){ sessionStorage.setItem('cc.confirm','pending'); }
+}catch(e){}})();
+</script>
+<link rel="icon" href="/assets/logo-mark-64.png?v=2" type="image/png">
+<link rel="apple-touch-icon" href="/assets/logo-mark.png?v=2">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800;900&amp;family=Outfit:wght@600;700;800;900&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="/css/global.css?v=20261328">
+<link rel="stylesheet" href="/css/components.css?v=20261231">
+<link rel="stylesheet" href="/css/pages.css?v=20261337">
+<link rel="stylesheet" href="/css/home.css?v=20261407">
+<link rel="stylesheet" href="/css/responsive.css?v=20261408">
+<link rel="stylesheet" href="/css/app-look.css?v=20261406">
+</head>
+<body>
+
+<a class="skip-link" href="#view">Skip to content</a>
+
+<header class="hdr" id="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href="/" aria-label="Card Crest home">
+      <img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt="">
+      <span class="brand__txt"><span class="brand__word">Card<em>Crest</em></span></span>
+    </a>
+
+    <nav class="hdr__nav" aria-label="Main">
+      <a class="nav-main is-active" href="/market"><span class="nav-main__dot" aria-hidden="true"></span>Share &amp; Earn <svg class="nav-main__bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"></path></svg></a>
+      <a href="/market/new/lounge" data-service="lounge">Lounge</a>
+      <a href="/market/new/movie" data-service="movie">Movies</a>
+      <a href="/market/pay-earn" data-service="pay">Pay &amp; Earn</a>
+      <a href="/market/new/order" data-service="order">Order &amp; Earn</a>
+      <a href="/cards">Credit cards</a>
+      <a href="/offers">Offers</a>
+      <a href="/rewards">Rewards</a>
+      <a href="/refer">Refer &amp; earn</a>
+    </nav>
+
+    <div class="hdr__act">
+      <div class="search" role="search">
+        <svg viewBox="0 0 20 20" class="search__i" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"></circle><path d="m13.5 13.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+        <input id="globalSearch" type="search" placeholder="Search cards, lounges, offers..." aria-label="Search Card Crest" autocomplete="off">
+        <div class="search__panel" id="searchPanel" hidden=""></div>
+      </div>
+
+      <button class="theme-btn" type="button" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <div id="authSlot" class="hdr__auth"><a class="btn btn--ghost btn--sm" href="/login">Sign in</a><a class="btn btn--primary btn--sm" href="/signup">Sign up</a></div>
+
+      <button class="hdr__burger" id="burger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" hidden="">
+  <div class="sheet__panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="sheet__head">
+      <a class="brand" href="/" aria-label="Card Crest home"><img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt=""><span class="brand__word">Card<em>Crest</em></span></a>
+      <button class="theme-btn" type="button" data-theme-toggle="" aria-label="Switch to dark mode" title="Dark mode" aria-pressed="false"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button>
+      <button class="icon-btn" id="sheetClose" aria-label="Close menu">×</button>
+    </div>
+    <nav class="sheet__nav" aria-label="Mobile">
+      <a href="/login" id="sheetLogin">Sign in</a>
+      <a class="nav-main" href="/market"><span class="nav-main__dot" aria-hidden="true"></span>Share &amp; Earn <svg class="nav-main__bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z" fill="currentColor"></path></svg></a>
+      <a href="/market/new/lounge" data-service="lounge">Lounge</a>
+      <a href="/market/new/movie" data-service="movie">Movies</a>
+      <a href="/market/pay-earn" data-service="pay">Pay &amp; Earn</a>
+      <a href="/market/new/order" data-service="order">Order &amp; Earn</a>
+      <a href="/cards">Credit cards</a>
+      <a href="/apply-earn">Apply &amp; Earn</a>
+      <a href="/compare">Compare cards</a>
+      <a href="/offers">Cashback offers</a>
+      <a href="/stores">Stores</a>
+      <a href="/rewards">Rewards wallet</a>
+      <a href="/eligibility">Check eligibility</a>
+      <a href="/calculator">Card value calculator</a>
+      <a href="/refer">Refer &amp; earn</a>
+      <a href="/dashboard/applications">Applications</a>
+      <a href="/dashboard/transactions">Transactions</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/help">Help &amp; support</a>
+      <a href="/profile">Settings</a>
+      <a href="/admin" id="sheetAdmin" hidden="">Admin panel</a>
+    </nav>
+  </div>
+</div>
+
+<main id="view" tabindex="-1"><div class="wrap section--tight"><div class="section__head"><span class="eyebrow">Share &amp; Earn</span><h1 class="h1">Get the card offer you don’t have. <em>Or earn from the one you do.</em></h1><p class="lede">Buyers pay into escrow. Cardholders fulfil the request with their own card. Money is released only after the buyer confirms, and Card Crest never sees card numbers, CVVs or OTPs.</p></div><div class="note note--warn" style="margin-bottom:26px"><strong>Test mode.</strong> Payments and payouts are simulated, no real money moves. Real gateway checkout is switched on later.</div><h2 class="h2" style="margin-bottom:14px">I want a benefit</h2><div class="grid g-4" style="margin-bottom:34px"><a class="panel mk-tile" href="/market/new/lounge" data-service="lounge"><span class="mk-tile__i mk-tile__i--lounge"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15.5 13.5 11V5.5a1.5 1.5 0 0 0-3 0V11L3 15.5V17l7.5-2v3.5L9 20v1.2l3-.8 3 .8V20l-1.5-1.5V15L21 17z"></path></svg></span><strong>Lounge access</strong><span class="muted small">Enter an airport lounge for ₹500 domestic or ₹1,000 international.</span><span class="mk-tile__go">Start a request →</span></a><a class="panel mk-tile" href="/market/new/movie" data-service="movie"><span class="mk-tile__i mk-tile__i--movie"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="6.5" r="4"></circle><circle cx="7.5" cy="6.5" r="1"></circle><circle cx="16" cy="6.5" r="4"></circle><circle cx="16" cy="6.5" r="1"></circle><rect x="2.5" y="11.5" width="14" height="9" rx="1.8"></rect><path d="M16.5 14.5 21.5 12v8l-5-2.5"></path></svg></span><strong>Movie offers</strong><span class="muted small">Get buy-one-get-one or ₹500 off on 2 seats using a card that carries the offer.</span><span class="mk-tile__go">Start a request →</span></a><a class="panel mk-tile" href="/market/pay-earn" data-service="pay"><span class="mk-tile__i mk-tile__i--pay"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2"></rect><circle cx="12" cy="12" r="2.6"></circle><path d="M6 12h.01M18 12h.01"></path></svg></span><strong>Pay &amp; Earn</strong><span class="muted small">See the open requests you can pay with your own card, and earn on each one.</span><span class="mk-tile__go">See open requests →</span></a><a class="panel mk-tile" href="/market/new/order" data-service="order"><span class="mk-tile__i mk-tile__i--order"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="6.4"></circle><path d="M9.6 9.2h4.8M9.6 11.4h4.8M10 9.2c3.2 0 3.2 4.4 0 4.4h-.4l3.4 2.2"></path></svg></span><strong>Order &amp; Earn</strong><span class="muted small">A cardholder orders for you with their card offer. You get a discount.</span><span class="mk-tile__go">Start a request →</span></a></div><h2 class="h2" style="margin-bottom:14px">I have a card</h2><div class="grid g-3" style="margin-bottom:34px"><a class="panel mk-tile" href="/market/cards"><span class="mk-tile__i">1</span><strong>Add your benefit cards</strong><span class="muted small">Bank and variant only, plus lounge quotas and offers. Never the card number.</span></a><a class="panel mk-tile" href="/market/earn"><span class="mk-tile__i">2</span><strong>Pick up open requests</strong><span class="muted small">You see only requests your cards can fulfil. First to accept gets it.</span></a><a class="panel mk-tile" href="/market/wallet"><span class="mk-tile__i">3</span><strong>Get paid</strong><span class="muted small">Reimbursement plus your earning lands in your wallet. Withdraw after KYC.</span></a></div><h2 class="h2" style="margin-bottom:18px">How the money stays safe</h2><div class="flow" style="margin-bottom:30px"><div class="flow__i"><h3 class="h3">Pay into escrow</h3><p>The buyer pays the full amount to Card Crest. It is held, not handed over.</p></div><div class="flow__i"><h3 class="h3">A cardholder accepts</h3><p>Only cardholders whose card truly fits can accept, and the first one locks it.</p></div><div class="flow__i"><h3 class="h3">Proof is uploaded</h3><p>Order IDs, passes and invoices are attached. Phone numbers stay hidden in chat.</p></div><div class="flow__i"><h3 class="h3">Confirm, then release</h3><p>The buyer confirms (or time passes with no dispute) and the split is paid out. Problems mean a refund.</p></div></div><p class="muted small">Card benefits are set by each bank and can change. Sharing a benefit may be restricted by your bank’s terms, so check them before you list a card.</p></div></main>
+
+<footer class="ftr">
+  <div class="wrap ftr__in">
+    <div class="ftr__brand">
+      <a class="brand" href="/" aria-label="Card Crest home"><img class="brand__mark" src="/assets/logo-mark.png?v=2" width="38" height="38" alt=""><span class="brand__txt"><span class="brand__word">Card<em>Crest</em></span></span></a>
+      <p>Enjoy card perks, even without the card. We help you find the card that returns the most value for the way you actually spend.</p>
+      <p class="ftr__legal-note">Card Crest is a discovery and comparison platform, not a bank or a lender. All figures are estimates. Approval, cashback and benefits are subject to the terms of the issuing bank or merchant.</p>
+    </div>
+    <div class="ftr__col">
+      <h4>Cards</h4>
+      <a href="/cards">Credit cards</a>
+      <a href="/apply-earn">Apply &amp; Earn</a>
+      <a href="/compare">Compare cards</a>
+      <a href="/calculator">Card value calculator</a>
+      <a href="/eligibility">Check eligibility</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Rewards</h4>
+      <a href="/offers">Cashback offers</a>
+      <a href="/stores">Stores</a>
+      <a href="/market">Share &amp; Earn</a>
+      <a href="/rewards">Rewards wallet</a>
+      <a href="/refer">Refer &amp; earn</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Support</h4>
+      <a href="/help">Help centre</a>
+      <a href="/contact">Contact us</a>
+      <a href="/how-it-works">How it works</a>
+    </div>
+    <div class="ftr__col">
+      <h4>Legal</h4>
+      <a href="/legal/privacy">Privacy policy</a>
+      <a href="/legal/terms">Terms of use</a>
+      <a href="/legal/disclaimer">Disclaimer</a>
+      <a href="/legal/cookies">Cookie policy</a>
+    </div>
+  </div>
+  <div class="wrap ftr__office">
+    <div class="ftr__office-text">
+      <h4>Headquarters &amp; corporate office</h4>
+      <p>FTBI, NIT Rourkela<br>Sundargarh District, Odisha – 769008</p>
+      <p class="ftr__office-contact">Phone: <a href="tel:+919135469842">+91 91354 69842</a><br>
+      Support: <a href="mailto:support@cardcrest.in">support@cardcrest.in</a><br>
+      Partnerships: <a href="mailto:business@cardcrest.in">business@cardcrest.in</a></p>
+      <a class="ftr__office-link" href="https://www.google.com/maps/search/?api=1&amp;query=FTBI+NIT+Rourkela+Sundargarh+Odisha+769008" target="_blank" rel="noopener">View on map →</a>
+    </div>
+    <iframe class="ftr__office-map" title="Card Crest headquarters location" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=FTBI%20NIT%20Rourkela%20Sundargarh%20Odisha%20769008&amp;z=15&amp;output=embed"></iframe>
+  </div>
+  <div class="wrap ftr__base">
+    <span>© <span id="yr">2026</span> Card Crest. Made in Bengaluru.</span>
+  </div>
+  <div class="wrap ftr__badges">
+    <span class="ftr__badges-label">Trusted &amp; recognised by</span>
+    <div class="ftr__badge-row">
+      <div class="ftr__badge">
+        <span class="ftr__badge-i"><img src="/assets/badges/startup-india.png?v=2" alt="" loading="lazy"></span>
+        <span class="ftr__badge-t">Recognised by<br><b>Startup India</b></span>
+      </div>
+      <div class="ftr__badge">
+        <span class="ftr__badge-i"><img src="/assets/badges/ftbi-nit-rourkela.png?v=1" alt="" loading="lazy"></span>
+        <span class="ftr__badge-t">Incubated at<br><b>FTBI, NIT Rourkela</b></span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="/" data-tab="/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a>
+  <a href="/cards" data-tab="/cards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><path d="M3 10h18" stroke="#fff" stroke-width="1.6"></path></svg><span>Cards</span></a>
+  <a href="/market" data-tab="/market" class="tab-main is-active">
+    <span class="tab-main__i"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3"></path><path d="M17 17H6l3 3"></path></svg></span><span>Share &amp; Earn</span></a>
+  <a href="/rewards" data-tab="/rewards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 9l7 .6-5.3 4.6L18.2 21 12 17.3 5.8 21l1.5-6.8L2 9.6 9 9z"></path></svg><span>Rewards</span></a>
+  <a href="/dashboard" data-tab="/dashboard">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z"></path></svg><span>Account</span></a>
+</nav>
+
+<div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+<div id="modalRoot"></div>
+
+<script defer="" src="/js/data.js?v=20261232"></script>
+<script defer="" src="/js/store.js?v=20261230"></script>
+<script defer="" src="/js/ui.js?v=20261426"></script>
+<script defer="" src="/js/theme.js?v=20261277"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script defer="" src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script defer="" src="/js/config.js?v=20261230"></script>
+<script defer="" src="/js/sync.js?v=20261231"></script>
+<script defer="" src="/js/services/trackerService.js?v=20261310"></script>
+<script defer="" src="/js/services/catalogLive.js?v=20261310"></script>
+<script defer="" src="/js/services/marketCore.js?v=20261405"></script>
+<script defer="" src="/js/services/marketService.js?v=20261410"></script>
+<script defer="" src="/js/services/staffService.js?v=20261328"></script>
+<script defer="" src="/js/services/authService.js?v=20261411"></script>
+<script defer="" src="/js/services/cardService.js?v=20261230"></script>
+<script defer="" src="/js/services/offerService.js?v=20261293"></script>
+<script defer="" src="/js/services/cashbackService.js?v=20261286"></script>
+<script defer="" src="/js/services/rewardService.js?v=20261230"></script>
+<script defer="" src="/js/services/referralService.js?v=20261231"></script>
+<script defer="" src="/js/services/applicationService.js?v=20261286"></script>
+<script defer="" src="/js/services/notificationService.js?v=20261230"></script>
+<script defer="" src="/js/services/supportService.js?v=20261230"></script>
+<script defer="" src="/js/services/searchService.js?v=20261412"></script>
+<script defer="" src="/js/hero.js?v=20261230"></script>
+<script defer="" src="/js/pages/home.js?v=20261413"></script>
+<script defer="" src="/js/pages/cards.js?v=20261414"></script>
+<script defer="" src="/js/pages/offers.js?v=20261415"></script>
+<script defer="" src="/js/pages/account.js?v=20261416"></script>
+<script defer="" src="/js/pages/admin.js?v=20261417"></script>
+<script defer="" src="/js/pages/misc.js?v=20261418"></script>
+<script defer="" src="/js/pages/shop.js?v=20261419"></script>
+<script defer="" src="/js/pages/applyEarn.js?v=20261420"></script>
+<script defer="" src="/js/pages/market.js?v=20261421"></script>
+<script defer="" src="/js/pages/marketAdmin.js?v=20261422"></script>
+<script defer="" src="/js/pages/adminPlus.js?v=20261423"></script>
+<script defer="" src="/js/pages/trackerAdmin.js?v=20261286"></script>
+<script defer="" src="/js/pages/adminApp.js?v=20261335"></script>
+<script defer="" src="/js/pages/staffAdmin.js?v=20261310"></script>
+<script defer="" src="/js/router.js?v=20261424"></script>
+<script defer="" src="/js/app.js?v=20261425"></script>
+<script type="text/javascript" src="https://s.skimresources.com/js/314486X1803290.skimlinks.js"></script><iframe id="skimlinks-pixels-iframe" width="0" height="0" style="display: none;"></iframe>
+
+
+      <div class="razorpay-container" style="z-index: 2147483647; position: fixed; top: 0px; display: none; left: 0px; height: 100%; width: 100%; max-height: 100dvh; overflow-y: visible;"><style>@keyframes rzp-rot{to{transform:rotate(360deg)}}.razorpay-container>iframe{min-height:100%!important}</style><div class="razorpay-backdrop" style="min-height: 100%; transition: 0.3s ease-out; position: fixed; top: 0px; left: 0px; width: 100%; height: 100%;"><span style="text-decoration: none; background: rgb(214, 68, 68); border: 1px dashed white; padding: 3px; opacity: 0; transform: rotate(45deg); transition: opacity 0.3s ease-in; font-family: lato, ubuntu, helvetica, sans-serif; color: white; position: absolute; width: 200px; text-align: center; right: -50px; top: 50px;">Test Mode</span></div><iframe width="100%" height="100%" src="https://api.razorpay.com/v1/checkout/public?traffic_env=production&amp;build=fe0c17f3e9d6c27f5b6e4ea39b10361f2cd27452&amp;checkout_v2=1&amp;new_session=1&amp;run_id=49867327973&amp;rzp_device_id=2.666e61ddbb5a526dc4caf0affd117a4b7dd9c30d.1797850376478.01939522&amp;unified_session_id=UEfdImLoo4XFjW" class="razorpay-checkout-frame" allow="otp-credentials; payment; clipboard-write; publickey-credentials-get https://api.razorpay.com; publickey-credentials-create 'self' https://api.razorpay.com; web-share; camera *; local-network-access 'none'; loopback-network 'none';" style="opacity: 1; height: 100%; position: relative; background: none; display: block; border: 0px transparent; margin: 0px; padding: 0px; z-index: 2;"></iframe></div></body></html>
