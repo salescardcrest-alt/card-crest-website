@@ -396,6 +396,16 @@
     d.title = title;
     var m = d.querySelector('meta[name="description"]');
     if (m) m.setAttribute('content', desc);
+
+    var base = ((w.CC_CONFIG && w.CC_CONFIG.SITE_URL) || 'https://cardcrest.in/').replace(/\/$/, '');
+    var url = base + w.location.pathname;
+    var setAttr = function (sel, attr, val) { var el = d.querySelector(sel); if (el) el.setAttribute(attr, val); };
+    setAttr('link[rel="canonical"]', 'href', url);
+    setAttr('meta[property="og:url"]', 'content', url);
+    setAttr('meta[property="og:title"]', 'content', title);
+    setAttr('meta[property="og:description"]', 'content', desc);
+    setAttr('meta[name="twitter:title"]', 'content', title);
+    setAttr('meta[name="twitter:description"]', 'content', desc);
   };
 
 

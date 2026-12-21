@@ -1,0 +1,57 @@
+name: Prerender public pages
+
+# Renders every public route with a real headless browser and commits the
+# static HTML back to the repo, so search crawlers get real per-page content
+# instead of one generic app shell for every URL (see scripts/prerender).
+#
+# The commit this workflow makes includes "[skip ci]", which GitHub Actions
+# treats specially: it will not trigger this (or any other push-triggered)
+# workflow again, so this cannot loop on itself.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'   # once a day; catches card/offer/store edits made in Admin
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prerender
+  cancel-in-progress: false
+
+jobs:
+  prerender:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install prerender tooling
+        working-directory: scripts/prerender
+        run: npm install
+
+      - name: Install headless Chromium
+        working-directory: scripts/prerender
+        run: npx playwright install --with-deps chromium
+
+      - name: Render public routes
+        working-directory: scripts/prerender
+        run: node prerender.mjs
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "cardcrest-prerender-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- ':!scripts/prerender/node_modules'
+          if git diff --cached --quiet; then
+            echo "No content changes — nothing to commit."
+          else
+            git commit -m "Prerender: refresh static snapshots and sitemap.xml [skip ci]"
+            git push
+          fi

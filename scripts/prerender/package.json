@@ -1,0 +1,12 @@
+{
+  "name": "cardcrest-prerender",
+  "private": true,
+  "type": "module",
+  "description": "CI-only tool that snapshots cardcrest.in's public routes to static HTML for search crawlers. Not part of the deployed site.",
+  "scripts": {
+    "prerender": "node prerender.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
