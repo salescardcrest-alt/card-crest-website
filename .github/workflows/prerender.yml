@@ -48,7 +48,7 @@ jobs:
         run: |
           git config user.name "cardcrest-prerender-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- ':!scripts/prerender/node_modules'
+          git add -A
           if git diff --cached --quiet; then
             echo "No content changes — nothing to commit."
           else
