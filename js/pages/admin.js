@@ -438,12 +438,16 @@
     var canTrack = allow('trackers');
     UI.modal({
       title: isNew ? 'Add a store' : 'Edit ' + store.name,
-      body: '<div class="form-grid">' +
-        field('s-name', 'Store name', store.name) +
+      body: '<div class="form-grid" style="margin-bottom:14px">' +
+        (isNew
+          ? '<div class="field"><label>Store ID</label><input value="Generated from the name when you save" disabled><span class="hint">Used to key this store’s affiliate link and offers. Cannot be changed after it is created.</span></div>'
+          : '<div class="field"><label for="s-id">Store ID</label><input id="s-id" value="' + UI.esc(store.id) + '" readonly onfocus="this.select()"><span class="hint">Used to key this store’s affiliate link and offers (for example in <code>AFFILIATE_LINKS</code> in <code>js/config.js</code>). Cannot be changed.</span></div>') +
         '<div class="field"><label for="s-cat">Category</label><select id="s-cat">' +
         w.CC.DATA.categories.map(function (c) {
           return '<option' + (c === store.category ? ' selected' : '') + '>' + c + '</option>';
-        }).join('') + '</select></div>' +
+        }).join('') + '</select></div></div>' +
+        '<div class="form-grid">' +
+        field('s-name', 'Store name', store.name) +
         field('s-cb', 'Cashback rate (%)', store.cashback, 'number') +
         field('s-color', 'Brand colour', store.color, 'color') +
         '</div>' +
