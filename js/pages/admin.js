@@ -234,7 +234,7 @@
       table(['User', 'City', 'Status', 'Lifetime rewards', 'Transactions', ''], rows, 'No users found.');
   };
 
-  function trackerLink(cardId) { var r = w.CC.Trackers && w.CC.Trackers.row('card', cardId); return r ? r.url : ''; }
+  function trackerLink(kind, id) { var r = w.CC.Trackers && w.CC.Trackers.row(kind, id); return r ? r.url : ''; }
 
   views.cards = function () {
     var rows = C.allIncludingInactive().map(function (c) {
@@ -244,7 +244,7 @@
         '<td class="num">' + (c.annualFee ? UI.money(c.annualFee) : 'Free') + '</td>' +
         '<td class="num">' + UI.pct(c.rewardRate) + '</td>' +
         '<td><div class="row" style="gap:4px"><input type="number" min="0" max="100" step="0.1" data-card-offer="' + c.id + '" value="' + (c.cashback || 0) + '" aria-label="Offer percentage for ' + UI.esc(c.name) + '" style="width:76px; height:36px; font-size:.86rem; text-align:right"><span class="muted">%</span></div></td>' +
-        '<td style="min-width:300px"><div class="row" style="gap:6px; flex-wrap:nowrap"><input type="url" data-card-link="' + c.id + '" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… (backlink)"' + (allow('trackers') ? '' : ' disabled title="You do not have the Tracker links permission"') + ' value="' + UI.esc(trackerLink(c.id)) + '" aria-label="Backlink for ' + UI.esc(c.name) + '" style="flex:1; min-width:0; height:36px; font-size:.86rem"><button class="btn btn--xs btn--primary" data-card-save="' + c.id + '">Save</button></div></td>' +
+        '<td style="min-width:300px"><div class="row" style="gap:6px; flex-wrap:nowrap"><input type="url" data-card-link="' + c.id + '" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… (backlink)"' + (allow('trackers') ? '' : ' disabled title="You do not have the Tracker links permission"') + ' value="' + UI.esc(trackerLink('card', c.id)) + '" aria-label="Backlink for ' + UI.esc(c.name) + '" style="flex:1; min-width:0; height:36px; font-size:.86rem"><button class="btn btn--xs btn--primary" data-card-save="' + c.id + '">Save</button></div></td>' +
         '<td class="num">' + C.score(c).total + '</td>' +
         '<td>' + UI.statusBadge(c.active === false ? 'disabled' : 'active') + '</td>' +
         '<td><div class="row" style="gap:6px; flex-wrap:nowrap">' +
@@ -435,6 +435,7 @@
   function storeEditor(store) {
     var isNew = !store;
     store = store || { name: '', category: 'Shopping', cashback: 3, color: '#0e5c3c', popular: false };
+    var canTrack = allow('trackers');
     UI.modal({
       title: isNew ? 'Add a store' : 'Edit ' + store.name,
       body: '<div class="form-grid">' +
@@ -446,6 +447,11 @@
         field('s-cb', 'Cashback rate (%)', store.cashback, 'number') +
         field('s-color', 'Brand colour', store.color, 'color') +
         '</div>' +
+        '<div class="field" style="margin-top:14px"><label for="s-link">Affiliate / tracker link</label>' +
+        '<input id="s-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… (where a shopper is sent)"' +
+        (canTrack ? '' : ' disabled title="You do not have the Tracker links permission"') +
+        ' value="' + UI.esc(isNew ? '' : trackerLink('store', store.id)) + '">' +
+        '<span class="hint">Where a shopper is sent when they tap “Go to the store” or activate cashback. Use <code>{click}</code> where the affiliate network wants its tracking reference. Leave blank to use the store’s plain site. Same link as Admin → Catalogue → Tracker links.</span></div>' +
         '<label class="check" style="margin-top:16px"><input type="checkbox" id="s-pop"' + (store.popular ? ' checked' : '') + '> Show in popular stores</label>',
       foot: '<button class="btn btn--ghost" data-x>Cancel</button>' +
             '<button class="btn btn--primary" data-save>' + (isNew ? 'Add store' : 'Save changes') + '</button>',
@@ -453,16 +459,24 @@
         m.querySelector('[data-save]').onclick = function () {
           var name = m.querySelector('#s-name').value.trim();
           if (!name) return UI.toast('The store needs a name', 'error');
+          var link = m.querySelector('#s-link').value.trim();
+          if (link && !/^https?:\/\/[^\s]+$/i.test(link)) return UI.toast('The affiliate link must start with https://', 'error');
           var patch = {
             name: name, category: m.querySelector('#s-cat').value,
             cashback: Number(m.querySelector('#s-cb').value) || 0,
             color: m.querySelector('#s-color').value,
             popular: m.querySelector('#s-pop').checked
           };
-          if (isNew) O.createStore(patch); else O.updateStore(store.id, patch);
-          UI.closeModal();
-          UI.toast(isNew ? 'Store added' : 'Store updated');
-          w.CC.Router.refresh();
+          var btn = this; btn.disabled = true;
+          var row = isNew ? O.createStore(patch) : O.updateStore(store.id, patch);
+          var T = w.CC.Trackers;
+          (canTrack && T ? T.save('store', row.id, link, '') : Promise.resolve({ ok: true })).then(function (res) {
+            btn.disabled = false;
+            if (!res.ok) return UI.toast(res.error, 'error');
+            UI.closeModal();
+            UI.toast(isNew ? 'Store added' : 'Store updated');
+            w.CC.Router.refresh();
+          });
         };
       }
     });
