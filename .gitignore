@@ -1,2 +1,3 @@
 supabase/.temp/
 scripts/prerender/node_modules/
+scripts/_verify/node_modules/

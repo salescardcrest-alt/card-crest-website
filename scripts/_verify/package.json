@@ -1,0 +1,9 @@
+{
+  "name": "cardcrest-verify-payearn",
+  "private": true,
+  "type": "module",
+  "description": "Temporary one-off check, not part of the app. Delete after use.",
+  "dependencies": {
+    "playwright": "^1.48.0"
+  }
+}
