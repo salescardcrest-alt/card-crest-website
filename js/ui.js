@@ -218,11 +218,12 @@
   UI.logo = function (store, cls) {
     var domain = store.domain || w.CC.DATA.storeDomains[store.id];
     var letter = UI.esc(store.name[0]);
-    if (!domain) {
+    var src = store.logoUrl || (domain ? UI.logoUrl(domain) : '');
+    if (!src) {
       return '<div class="logo-badge ' + (cls || '') + '" style="background:' + store.color + '">' + letter + '</div>';
     }
     return '<div class="logo-badge logo-badge--img ' + (cls || '') + '" style="--brand:' + store.color + '" data-letter="' + letter + '">' +
-      '<img src="' + UI.logoUrl(domain) + '" alt="' + UI.esc(store.name) + ' logo" loading="lazy" onerror="' + FALLBACK + '"></div>';
+      '<img src="' + UI.esc(src) + '" alt="' + UI.esc(store.name) + ' logo" loading="lazy" onerror="' + FALLBACK + '"></div>';
   };
 
   UI.stars = function (r) {

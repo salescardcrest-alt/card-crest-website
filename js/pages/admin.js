@@ -432,9 +432,11 @@
     });
   }
 
+  var LOGO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
   function storeEditor(store) {
     var isNew = !store;
-    store = store || { name: '', category: 'Shopping', cashback: 3, color: '#0e5c3c', popular: false };
+    store = store || { name: '', category: 'Shopping', cashback: 3, color: '#0e5c3c', popular: false, logoUrl: '' };
     var canTrack = allow('trackers');
     UI.modal({
       title: isNew ? 'Add a store' : 'Edit ' + store.name,
@@ -451,6 +453,12 @@
         field('s-cb', 'Cashback rate (%)', store.cashback, 'number') +
         field('s-color', 'Brand colour', store.color, 'color') +
         '</div>' +
+        '<div class="field" style="margin-top:14px"><label for="s-logo">Brand logo</label>' +
+        (store.logoUrl ? '<img src="' + UI.esc(store.logoUrl) + '" alt="" style="width:56px; height:56px; object-fit:contain; border-radius:10px; border:1px solid var(--line); background:#fff; display:block; margin-bottom:8px">' : '') +
+        '<input id="s-logo" type="file" accept="image/jpeg,image/png,image/webp">' +
+        (store.logoUrl ? '<label class="check" style="margin-top:8px"><input type="checkbox" id="s-logo-rm"> Remove the current logo</label>' : '') +
+        '<span class="hint">Shown instead of the site icon wherever this store’s logo appears. Square works best, up to 2 MB (JPG, PNG or WebP).</span>' +
+        '<p id="s-logo-err" style="color:var(--danger); font-size:.88rem; display:none; margin-top:6px"></p></div>' +
         '<div class="field" style="margin-top:14px"><label for="s-link">Affiliate / tracker link</label>' +
         '<input id="s-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://… (where a shopper is sent)"' +
         (canTrack ? '' : ' disabled title="You do not have the Tracker links permission"') +
@@ -465,21 +473,55 @@
           if (!name) return UI.toast('The store needs a name', 'error');
           var link = m.querySelector('#s-link').value.trim();
           if (link && !/^https?:\/\/[^\s]+$/i.test(link)) return UI.toast('The affiliate link must start with https://', 'error');
+          var logoErr = m.querySelector('#s-logo-err');
+          logoErr.style.display = 'none';
+          function badLogo(msg) { logoErr.textContent = msg; logoErr.style.display = 'block'; }
+          var logoFile = m.querySelector('#s-logo').files[0];
+          if (logoFile) {
+            if (!LOGO_TYPES[logoFile.type]) return badLogo('The logo must be a JPG, PNG or WebP.');
+            if (logoFile.size > 2097152) return badLogo('The logo must be 2 MB or smaller.');
+          }
+          var rmLogo = m.querySelector('#s-logo-rm');
           var patch = {
             name: name, category: m.querySelector('#s-cat').value,
             cashback: Number(m.querySelector('#s-cb').value) || 0,
             color: m.querySelector('#s-color').value,
             popular: m.querySelector('#s-pop').checked
           };
+          if (!logoFile && rmLogo && rmLogo.checked) patch.logoUrl = '';
           var btn = this; btn.disabled = true;
-          var row = isNew ? O.createStore(patch) : O.updateStore(store.id, patch);
-          var T = w.CC.Trackers;
-          (canTrack && T ? T.save('store', row.id, link, '') : Promise.resolve({ ok: true })).then(function (res) {
+
+          function finish() {
+            var row = isNew ? O.createStore(patch) : O.updateStore(store.id, patch);
+            var T = w.CC.Trackers;
+            (canTrack && T ? T.save('store', row.id, link, '') : Promise.resolve({ ok: true })).then(function (res) {
+              btn.disabled = false;
+              if (!res.ok) return UI.toast(res.error, 'error');
+              UI.closeModal();
+              UI.toast(isNew ? 'Store added' : 'Store updated');
+              w.CC.Router.refresh();
+            });
+          }
+
+          if (!logoFile) return finish();
+
+          var sbClient = Auth && Auth.client;
+          if (!sbClient) {
+            // demo mode: no live Supabase storage to upload to, so keep the picture as a local data URL
+            var reader = new FileReader();
+            reader.onload = function () { patch.logoUrl = String(reader.result); finish(); };
+            reader.onerror = function () { btn.disabled = false; badLogo('Could not read that picture.'); };
+            reader.readAsDataURL(logoFile);
+            return;
+          }
+          var path = (isNew ? 'new-' + Math.random().toString(16).slice(2, 10) : store.id) + '-' + Date.now().toString(16) + '.' + LOGO_TYPES[logoFile.type];
+          sbClient.storage.from('store-logos').upload(path, logoFile, { contentType: logoFile.type, upsert: false }).then(function (u) {
+            if (u.error) throw u.error;
+            patch.logoUrl = w.CC_CONFIG.SUPABASE_URL + '/storage/v1/object/public/store-logos/' + path;
+            finish();
+          }).catch(function (e) {
             btn.disabled = false;
-            if (!res.ok) return UI.toast(res.error, 'error');
-            UI.closeModal();
-            UI.toast(isNew ? 'Store added' : 'Store updated');
-            w.CC.Router.refresh();
+            badLogo(/Bucket not found/i.test(e.message || '') ? 'Not set up yet. Run supabase/17_store_logos.sql in Supabase.' : (e.message || 'Could not upload the logo.'));
           });
         };
       }
