@@ -14,6 +14,8 @@
     return (n < 0 ? '−₹' : '₹') + s + (opts && opts.suffix ? opts.suffix : '');
   };
   UI.pct = function (n) { return (Math.round(n * 10) / 10) + '%'; };
+  /* A store's or offer's cashback, as a flat rupee amount when cashbackType is "flat", otherwise as a percentage. */
+  UI.cashbackLabel = function (x) { return (x && x.cashbackType === 'flat') ? UI.money(x.cashback) : UI.pct(x ? x.cashback : 0); };
   UI.esc = function (s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

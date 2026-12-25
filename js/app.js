@@ -142,11 +142,11 @@
       }));
       out += group('Stores', res.stores.map(function (s) {
         return '<a class="sr-item" href="/stores/' + s.id + '"><strong>' + UI.esc(s.name) + '</strong>' +
-          '<span>Up to ' + s.cashback + '%</span></a>';
+          '<span>Up to ' + UI.cashbackLabel(s) + '</span></a>';
       }));
       out += group('Offers', res.offers.map(function (o) {
         return '<a class="sr-item" href="/offers/' + o.id + '"><strong>' + UI.esc(o.title) + '</strong>' +
-          '<span>' + o.cashback + '%</span></a>';
+          '<span>' + UI.cashbackLabel(o) + '</span></a>';
       }));
       out += group('Benefits', res.benefits.map(function (b) {
         return '<a class="sr-item" href="' + b.href + '"><strong>' + UI.esc(b.label) + '</strong><span>Cards</span></a>';

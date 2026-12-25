@@ -16,7 +16,7 @@
     return '<article class="otile reveal">' +
       '<div class="otile__head">' + UI.logo(store) +
         '<div style="flex:1"><div class="otile__brand">' + UI.esc(store.name) + '</div>' +
-        '<div class="otile__cb">Up to ' + UI.pct(offer.cashback) + ' cashback</div></div>' +
+        '<div class="otile__cb">Up to ' + UI.cashbackLabel(offer) + ' cashback</div></div>' +
         '<button class="icon-btn' + (fav ? ' is-on' : '') + '" data-fav="' + offer.id + '" aria-label="Save this offer" title="Save this offer">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7.5-4.8-7.5-10A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1 7.5 3c0 5.2-7.5 10-7.5 10z"/></svg></button>' +
       '</div>' +
@@ -39,7 +39,7 @@
     return '<a class="stile reveal" href="/stores/' + store.id + '">' +
       UI.logo(store) +
       '<div class="stile__name">' + UI.esc(store.name) + '</div>' +
-      '<div class="stile__cb">Up to ' + UI.pct(store.cashback) + '</div>' +
+      '<div class="stile__cb">Up to ' + UI.cashbackLabel(store) + '</div>' +
       '<div class="small muted">' + O.forStore(store.id).length + ' live offers</div></a>';
   }
   w.CC.Render.storeTile = storeTile;
@@ -56,7 +56,7 @@
       body: '<p>Card Crest takes you to ' + UI.esc(store.name) + ' through your tracked link. Finish your shopping there, in this same browser, and we match the order back to your account.</p>' +
         '<div class="note" style="margin:16px 0"><strong>Three things that break tracking:</strong> ad-blockers, coupon browser extensions, and opening the retailer in a different browser or app after activating.</div>' +
         '<div class="spread" style="padding:14px 0; border-top:1px solid var(--line-soft)">' +
-        '<span class="muted small">Cashback rate</span><strong>' + UI.pct(offer.cashback) + '</strong></div>' +
+        '<span class="muted small">Cashback rate</span><strong>' + UI.cashbackLabel(offer) + '</strong></div>' +
         '<div class="spread" style="padding:14px 0; border-top:1px solid var(--line-soft)">' +
         '<span class="muted small">Confirms in</span><strong>30 to 90 days</strong></div>' +
         '<p class="small muted" style="margin-top:16px">Cashback is confirmed by the store after the return window. In this demo the status moves through the lifecycle on a timer so you can see how it works.</p>',
@@ -197,18 +197,18 @@
 
     return {
       title: offer.title + ' | Card Crest',
-      desc: offer.title + ' at ' + store.name + ' with up to ' + offer.cashback + '% cashback through Card Crest.',
+      desc: offer.title + ' at ' + store.name + ' with up to ' + UI.cashbackLabel(offer) + ' cashback through Card Crest.',
       html: '<div class="wrap section--tight" style="max-width:820px">' +
         '<nav class="small muted" style="margin-bottom:18px"><a href="/offers">Offers</a> / <a href="/stores/' + store.id + '">' + UI.esc(store.name) + '</a></nav>' +
         '<div class="panel">' +
           '<div class="row" style="gap:16px; margin-bottom:20px">' + UI.logo(store) +
           '<div><div class="otile__brand" style="font-size:1.1rem">' + UI.esc(store.name) + '</div>' +
-          '<div class="otile__cb">Up to ' + UI.pct(offer.cashback) + ' cashback</div></div></div>' +
+          '<div class="otile__cb">Up to ' + UI.cashbackLabel(offer) + ' cashback</div></div></div>' +
           '<h1 class="h1" style="font-size:1.6rem; margin-bottom:16px">' + UI.esc(offer.title) + '</h1>' +
           (offer.kind === 'coupon' ? '<div class="copy-box" style="margin-bottom:20px"><code>' + UI.esc(offer.code) + '</code>' +
             '<button class="btn btn--sm btn--soft" data-code="' + UI.esc(offer.code) + '">Copy code</button></div>' : '') +
           '<div class="grid g-3" style="margin-bottom:22px">' +
-            '<div class="stat"><span class="stat__k">Cashback</span><span class="stat__v">' + UI.pct(offer.cashback) + '</span></div>' +
+            '<div class="stat"><span class="stat__k">Cashback</span><span class="stat__v">' + UI.cashbackLabel(offer) + '</span></div>' +
             '<div class="stat"><span class="stat__k">Type</span><span class="stat__v" style="font-size:1.1rem">' + (offer.kind === 'coupon' ? 'Coupon code' : 'Cashback deal') + '</span></div>' +
             '<div class="stat"><span class="stat__k">Ends in</span><span class="stat__v">' + offer.expiresInDays + 'd</span></div>' +
           '</div>' +
@@ -296,14 +296,14 @@
 
     return {
       title: store.name + ' cashback and coupons | Card Crest',
-      desc: 'Earn up to ' + store.cashback + '% cashback at ' + store.name + ' plus live coupon codes.',
+      desc: 'Earn up to ' + UI.cashbackLabel(store) + ' cashback at ' + store.name + ' plus live coupon codes.',
       html: '<div class="wrap section--tight">' +
         '<nav class="small muted" style="margin-bottom:18px"><a href="/stores">Stores</a> / ' + UI.esc(store.name) + '</nav>' +
         '<div class="store-hero" style="margin-bottom:28px">' + UI.logo(store) +
           '<div style="flex:1; min-width:220px"><h1 class="h1" style="font-size:1.9rem">' + UI.esc(store.name) + '</h1>' +
           '<p class="muted small" style="margin-top:4px">' + UI.esc(store.category) + ' &middot; ' + offers.length + ' live offers</p></div>' +
           '<div style="text-align:right"><div class="stat__k">Cashback up to</div>' +
-          '<div class="stat__v" style="color:var(--crest)">' + UI.pct(store.cashback) + '</div></div>' +
+          '<div class="stat__v" style="color:var(--crest)">' + UI.cashbackLabel(store) + '</div></div>' +
           '<button class="btn btn--primary" data-activate-store>Activate cashback</button>' +
         '</div>' +
 

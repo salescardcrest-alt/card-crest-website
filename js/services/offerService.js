@@ -103,17 +103,22 @@
     /* admin CRUD */
     createStore: function (data) {
       return S.insert('stores', Object.assign({
-        id: w.CC.UI.slug(data.name), category: 'Shopping', cashback: 3,
+        id: w.CC.UI.slug(data.name), category: 'Shopping', cashback: 3, cashbackType: 'percent',
         color: '#0e5c3c', popular: false, active: true, url: '',
         terms: ['Cashback is tracked only when you start your session from Card Crest.']
       }, data));
     },
-    /* the store's cashback rate is the rate of every deal and coupon it has, so changing it changes them all (no more 4% on the store and 4.5% on its offers) */
+    /* the store's cashback rate (and whether it is a % or a flat ₹) is the rate of every deal and coupon it has,
+       so changing it changes them all (no more 4% on the store and 4.5% on its offers) */
     updateStore: function (id, patch) {
       var row = S.update('stores', id, patch);
-      if (patch && patch.cashback != null) {
+      if (patch && (patch.cashback != null || patch.cashbackType != null)) {
         Offers.allIncludingInactive().forEach(function (o) {
-          if (o.storeId === id && o.cashback !== patch.cashback) S.update('offers', o.id, { cashback: patch.cashback });
+          if (o.storeId !== id) return;
+          var next = {};
+          if (patch.cashback != null && o.cashback !== patch.cashback) next.cashback = patch.cashback;
+          if (patch.cashbackType != null && o.cashbackType !== patch.cashbackType) next.cashbackType = patch.cashbackType;
+          if (Object.keys(next).length) S.update('offers', o.id, next);
         });
       }
       return row;
@@ -122,7 +127,7 @@
 
     create: function (data) {
       return S.insert('offers', Object.assign({
-        id: S.uid('off'), kind: 'deal', code: '', cashback: 3,
+        id: S.uid('off'), kind: 'deal', code: '', cashback: 3, cashbackType: 'percent',
         expiresInDays: 30, trending: false, featured: false, flash: false,
         active: true, url: '', terms: 'Standard cashback terms apply.'
       }, data));

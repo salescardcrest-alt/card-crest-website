@@ -102,7 +102,7 @@
 
       '<aside class="detail__side"><div class="stack">' +
       '<div class="panel"><h2 class="h3" style="margin-bottom:10px">This session</h2>' +
-      '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Cashback rate</span><strong>' + (txn.offerId && O.byId(txn.offerId) ? UI.pct(O.byId(txn.offerId).cashback) : '-') + '</strong></div>' +
+      '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Cashback rate</span><strong>' + (txn.offerId && O.byId(txn.offerId) ? UI.cashbackLabel(O.byId(txn.offerId)) : '-') + '</strong></div>' +
       '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Estimated order</span><strong style="white-space:nowrap">' + UI.money(txn.amount) + '</strong></div>' +
       '<div class="spread" style="padding:9px 0"><span class="muted">Estimated cashback</span><strong style="white-space:nowrap; color:var(--crest)">' + UI.money(txn.cashback) + '</strong></div></div>' +
       '<div class="note"><strong>Keep tracking working</strong><br>Stay in this browser, turn off coupon extensions and ad-blockers for the store, and do not switch to the store’s own app mid-way.</div>' +

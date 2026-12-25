@@ -69,7 +69,7 @@
       var amount = estimatedAmount || [1299, 2499, 3499, 4999, 7999][Math.floor(Math.random() * 5)];
       var txn = {
         id: S.uid('txn'), userId: userId, storeId: offer.storeId, offerId: offer.id,
-        amount: amount, cashback: Math.round(amount * offer.cashback / 100),
+        amount: amount, cashback: offer.cashbackType === 'flat' ? Math.round(offer.cashback) : Math.round(amount * offer.cashback / 100),
         status: 'clicked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         retailerUrl: offer.url || (store && store.url) || ''
       };

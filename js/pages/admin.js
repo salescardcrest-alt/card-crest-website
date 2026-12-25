@@ -265,7 +265,7 @@
         UI.logo(s, 'logo-badge--sm') +
         '<strong>' + UI.esc(s.name) + '</strong></div></td>' +
         '<td class="muted">' + UI.esc(s.category) + '</td>' +
-        '<td class="num">' + UI.pct(s.cashback) + '</td>' +
+        '<td class="num">' + UI.cashbackLabel(s) + '</td>' +
         '<td class="num">' + O.forStore(s.id).length + '</td>' +
         '<td>' + UI.statusBadge(s.active === false ? 'disabled' : 'active') + '</td>' +
         '<td><div class="row" style="gap:6px">' +
@@ -286,7 +286,7 @@
         (o.code ? '<div class="small mono muted">' + UI.esc(o.code) + '</div>' : '') + '</td>' +
         '<td class="muted">' + UI.esc(st ? st.name : '—') + '</td>' +
         '<td>' + (o.kind === 'coupon' ? '<span class="badge badge--info">Coupon</span>' : '<span class="badge badge--grey">Deal</span>') + '</td>' +
-        '<td class="num">' + UI.pct(o.cashback) + '</td>' +
+        '<td class="num">' + UI.cashbackLabel(o) + '</td>' +
         '<td class="num">' + o.expiresInDays + 'd</td>' +
         '<td>' + UI.statusBadge(o.active === false ? 'disabled' : 'active') + '</td>' +
         '<td><div class="row" style="gap:6px">' +
@@ -373,6 +373,17 @@
       '<input id="' + id + '" type="' + (type || 'text') + '" value="' + UI.esc(value == null ? '' : value) + '"></div>';
   }
 
+  /* A cashback rate: a number plus a %/₹ unit picker, for a store or an offer. */
+  function cashbackField(id, label, value, cashbackType) {
+    var flat = cashbackType === 'flat';
+    return '<div class="field"><label for="' + id + '">' + label + '</label><div class="row" style="gap:6px">' +
+      '<input id="' + id + '" type="number" min="0" step="' + (flat ? '1' : '0.1') + '" value="' + UI.esc(value == null ? '' : value) + '" style="flex:1">' +
+      '<select id="' + id + '-unit" style="width:auto" onchange="var n=this.previousElementSibling; n.step = this.value===\'flat\' ? \'1\' : \'0.1\';">' +
+      '<option value="percent"' + (flat ? '' : ' selected') + '>%</option>' +
+      '<option value="flat"' + (flat ? ' selected' : '') + '>\u20B9 flat</option>' +
+      '</select></div></div>';
+  }
+
   function cardEditor(card) {
     var isNew = !card;
     card = card || { name: '', bank: 'hdfc', annualFee: 0, joiningFee: 0, rewardRate: 1, cashback: 0, minIncome: 300000, art: 'cashback', type: ['cashback'], rating: 4, perks: [] };
@@ -450,7 +461,7 @@
         }).join('') + '</select></div></div>' +
         '<div class="form-grid">' +
         field('s-name', 'Store name', store.name) +
-        field('s-cb', 'Cashback rate (%)', store.cashback, 'number') +
+        cashbackField('s-cb', 'Cashback rate', store.cashback, store.cashbackType) +
         field('s-color', 'Brand colour', store.color, 'color') +
         '</div>' +
         '<div class="field" style="margin-top:14px"><label for="s-logo">Brand logo</label>' +
@@ -485,6 +496,7 @@
           var patch = {
             name: name, category: m.querySelector('#s-cat').value,
             cashback: Number(m.querySelector('#s-cb').value) || 0,
+            cashbackType: m.querySelector('#s-cb-unit').value,
             color: m.querySelector('#s-color').value,
             popular: m.querySelector('#s-pop').checked
           };
@@ -545,7 +557,7 @@
         '<option value="deal"' + (offer.kind === 'deal' ? ' selected' : '') + '>Cashback deal</option>' +
         '<option value="coupon"' + (offer.kind === 'coupon' ? ' selected' : '') + '>Coupon code</option></select></div>' +
         field('o-code', 'Coupon code (leave blank for deals)', offer.code) +
-        field('o-cb', 'Cashback rate (%)', offer.cashback, 'number') +
+        cashbackField('o-cb', 'Cashback rate', offer.cashback, offer.cashbackType) +
         field('o-exp', 'Expires in (days)', offer.expiresInDays, 'number') +
         field('o-url', 'Retailer URL', offer.url, 'url') +
         '</div>' +
@@ -565,6 +577,7 @@
             title: title, storeId: m.querySelector('#o-store').value,
             kind: m.querySelector('#o-kind').value, code: m.querySelector('#o-code').value.trim(),
             cashback: Number(m.querySelector('#o-cb').value) || 0,
+            cashbackType: m.querySelector('#o-cb-unit').value,
             expiresInDays: Number(m.querySelector('#o-exp').value) || 30,
             url: m.querySelector('#o-url').value.trim(),
             terms: m.querySelector('#o-terms').value.trim() || 'Standard cashback terms apply.',
