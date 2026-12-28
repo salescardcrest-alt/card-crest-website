@@ -63,13 +63,16 @@
       });
     },
 
-    /* Activation creates the click record the whole lifecycle hangs off. */
+    /* Activation creates the click record the whole lifecycle hangs off. The order amount is not known yet (no
+       merchant network has reported it back), so it starts at 0 rather than a guess — staff fills in the real
+       figure in Admin → Transactions once the network reports it, via setAmount below. A flat-₹ offer's cashback
+       does not depend on the amount, so it is already known from the moment of activation. */
     activate: function (userId, offer, estimatedAmount) {
       var store = w.CC.Offers.store(offer.storeId);
-      var amount = estimatedAmount || [1299, 2499, 3499, 4999, 7999][Math.floor(Math.random() * 5)];
+      var amount = estimatedAmount || 0;
       var txn = {
         id: S.uid('txn'), userId: userId, storeId: offer.storeId, offerId: offer.id,
-        amount: amount, cashback: offer.cashbackType === 'flat' ? Math.round(offer.cashback) : Math.round(amount * offer.cashback / 100),
+        amount: amount, cashback: offer.cashbackType === 'flat' ? Math.round(offer.cashback) : (amount ? Math.round(amount * offer.cashback / 100) : 0),
         status: 'clicked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         retailerUrl: offer.url || (store && store.url) || ''
       };
@@ -86,6 +89,18 @@
       }, 12000);
 
       return txn;
+    },
+
+    /* Staff records the real order amount once the merchant network reports it (Admin → Transactions). Recomputes
+       a percentage offer's cashback from it; a flat-₹ offer's cashback is unaffected, since it never depended on the amount. */
+    setAmount: function (txnId, amount) {
+      var t = S.find('transactions', txnId);
+      if (!t) return null;
+      amount = Math.max(0, Number(amount) || 0);
+      var offer = w.CC.Offers.byId(t.offerId);
+      var cashback = offer && offer.cashbackType === 'flat' ? t.cashback : Math.round(amount * (offer ? offer.cashback : 0) / 100);
+      S.update('transactions', txnId, { amount: amount, cashback: cashback, updatedAt: new Date().toISOString() });
+      return S.find('transactions', txnId);
     },
 
     setStatus: function (txnId, status, silent) {

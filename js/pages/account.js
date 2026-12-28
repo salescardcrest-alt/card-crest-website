@@ -252,8 +252,8 @@
           var dsc = CB.describe(x);
           return '<div class="spread" style="padding:11px 0; border-bottom:1px solid var(--line-soft)">' +
             '<div><strong style="font-size:.92rem">' + UI.esc(dsc.name) + '</strong>' +
-            '<div class="small muted">' + UI.date(x.createdAt) + (dsc.reward ? '' : ' &middot; ' + UI.money(x.amount)) + '</div></div>' +
-            '<div style="text-align:right"><strong>' + UI.money(x.cashback) + '</strong><br>' + UI.statusBadge(x.status) + '</div></div>';
+            '<div class="small muted">' + UI.date(x.createdAt) + (dsc.reward || !x.amount ? '' : ' &middot; ' + UI.money(x.amount)) + '</div></div>' +
+            '<div style="text-align:right"><strong>' + (x.cashback ? UI.money(x.cashback) : '\u2014') + '</strong><br>' + UI.statusBadge(x.status) + '</div></div>';
         }).join('') : '<p class="muted small">No transactions yet. Activate an offer and the first one shows up here.</p>') +
         '</div></div>' +
 
@@ -407,8 +407,8 @@
               dsc.logo +
               '<strong>' + UI.esc(dsc.name) + '</strong></div></td>' +
               '<td class="muted">' + UI.date(x.createdAt) + '</td>' +
-              '<td class="num">' + (dsc.reward ? '&mdash;' : UI.money(x.amount)) + '</td>' +
-              '<td class="num"><strong>' + UI.money(x.cashback) + '</strong></td>' +
+              '<td class="num">' + (dsc.reward || !x.amount ? '&mdash;' : UI.money(x.amount)) + '</td>' +
+              '<td class="num"><strong>' + (x.cashback ? UI.money(x.cashback) : '&mdash;') + '</strong></td>' +
               '<td>' + UI.statusBadge(x.status) + '</td></tr>';
           }).join('');
         }

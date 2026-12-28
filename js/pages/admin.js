@@ -307,12 +307,12 @@
         '<td>' + UI.esc(u ? u.name : '—') + '</td>' +
         '<td>' + UI.esc(st.name) + '</td>' +
         '<td class="muted">' + UI.date(t.createdAt) + '</td>' +
-        '<td class="num">' + UI.money(t.amount) + '</td>' +
+        '<td class="num"><input type="number" min="0" step="1" data-txn-amt="' + t.id + '" value="' + (t.amount || '') + '" placeholder="Unknown" aria-label="Order value for ' + UI.esc(st.name) + '" style="width:92px; height:32px; font-size:.84rem; text-align:right"></td>' +
         '<td class="num"><strong>' + UI.money(t.cashback) + '</strong></td>' +
         '<td>' + statusSelect('txn', t.id, ['clicked', 'tracked', 'pending', 'confirmed', 'cancelled', 'rejected'], t.status) + '</td></tr>';
     });
     return '<div class="mkt__bar"><input type="search" data-filter="transactions" placeholder="Search by user, store or reference" style="flex:1"></div>' +
-      '<div class="note" style="margin-bottom:16px">Changing a status sends the user a notification and moves the money in or out of their confirmed balance.</div>' +
+      '<div class="note" style="margin-bottom:16px">The order value is not known until you enter it here (there is no live merchant network reporting it yet) — a flat-₹ offer\u2019s cashback does not need it. Changing a status sends the user a notification and moves the money in or out of their confirmed balance.</div>' +
       table(['Reference', 'User', 'Store', 'Date', 'Order value', 'Cashback', 'Status'], rows, 'No transactions yet.');
   };
 
@@ -685,6 +685,13 @@
           sel.onchange = function () {
             CB.setStatus(sel.dataset.txn, sel.value, true);
             UI.toast('Transaction marked ' + sel.value);
+          };
+        });
+        root.querySelectorAll('[data-txn-amt]').forEach(function (inp) {
+          inp.onchange = function () {
+            CB.setAmount(inp.dataset.txnAmt, inp.value);
+            UI.toast('Order value saved');
+            w.CC.Router.refresh();
           };
         });
         root.querySelectorAll('[data-app]').forEach(function (sel) {
