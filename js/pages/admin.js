@@ -475,6 +475,9 @@
         (canTrack ? '' : ' disabled title="You do not have the Tracker links permission"') +
         ' value="' + UI.esc(isNew ? '' : trackerLink('store', store.id)) + '">' +
         '<span class="hint">Where a shopper is sent when they tap “Go to the store” or activate cashback. Use <code>{click}</code> where the affiliate network wants its tracking reference. Leave blank to use the store’s plain site. Same link as Admin → Catalogue → Tracker links.</span></div>' +
+        '<div class="field" style="margin-top:14px"><label for="s-campaign">Campaign details</label>' +
+        '<textarea id="s-campaign" rows="4" placeholder="Campaign name, dates, payout terms, network notes…">' + UI.esc(store.campaignDetails || '') + '</textarea>' +
+        '<span class="hint">Internal notes for staff only — not shown to shoppers.</span></div>' +
         '<label class="check" style="margin-top:16px"><input type="checkbox" id="s-pop"' + (store.popular ? ' checked' : '') + '> Show in popular stores</label>',
       foot: '<button class="btn btn--ghost" data-x>Cancel</button>' +
             '<button class="btn btn--primary" data-save>' + (isNew ? 'Add store' : 'Save changes') + '</button>',
@@ -498,6 +501,7 @@
             cashback: Number(m.querySelector('#s-cb').value) || 0,
             cashbackType: m.querySelector('#s-cb-unit').value,
             color: m.querySelector('#s-color').value,
+            campaignDetails: m.querySelector('#s-campaign').value.trim(),
             popular: m.querySelector('#s-pop').checked
           };
           if (!logoFile && rmLogo && rmLogo.checked) patch.logoUrl = '';
