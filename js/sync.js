@@ -15,7 +15,7 @@
 
   /* field spec: 'jsName' or 'jsName:db_name' (default db name is snake_case) */
   var SPEC = {
-    transactions:  { table: 'transactions',  user: true,  fields: ['userId', 'storeId', 'offerId', 'amount', 'cashback', 'status', 'retailerUrl', 'createdAt', 'updatedAt'] },
+    transactions:  { table: 'transactions',  user: true,  fields: ['userId', 'storeId', 'offerId', 'amount', 'cashback', 'cashbackRate', 'cashbackType', 'status', 'retailerUrl', 'createdAt', 'updatedAt'] },
     applications:  { table: 'applications',  user: true,  fields: ['userId', 'cardId', 'status', 'notes', 'createdAt', 'updatedAt'] },
     redemptions:   { table: 'redemptions',   user: true,  fields: ['userId', 'amount', 'method', 'destination', 'status', 'ref', 'createdAt', 'part'] },
     referrals:     { table: 'referrals',     user: true,  fields: ['userId', 'name', 'status', 'reward', 'createdAt'] },

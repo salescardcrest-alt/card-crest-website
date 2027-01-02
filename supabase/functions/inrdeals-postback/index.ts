@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   if (!txnId) return new Response("Missing subid1", { status: 400 });
 
   const { data: txn, error: findErr } = await sb
-    .from("transactions").select("id, offer_id").eq("id", txnId).maybeSingle();
+    .from("transactions").select("id, offer_id, cashback_rate, cashback_type").eq("id", txnId).maybeSingle();
   if (findErr) return new Response(findErr.message, { status: 500 });
   if (!txn) return new Response("No matching transaction for that subid1", { status: 404 });
 
@@ -86,13 +86,19 @@ Deno.serve(async (req) => {
     const amount = Math.max(0, Number(saleAmount) || 0);
     patch.amount = amount;
 
-    // Recompute a percentage offer's cashback from the real amount; a flat-₹ offer's cashback never depended on it.
-    const { data: offerRow } = await sb
-      .from("catalog_items").select("data").eq("kind", "offer").eq("id", txn.offer_id).maybeSingle();
-    const offerData = (offerRow?.data ?? {}) as { cashback?: number; cashbackType?: string };
-    if (offerData.cashbackType !== "flat" && typeof offerData.cashback === "number") {
-      patch.cashback = Math.round(amount * offerData.cashback / 100);
+    // Recompute cashback from the real amount using the rate locked onto the transaction at activation
+    // (js/services/cashbackService.js activate()) — not the offer's rate today, which may since have changed
+    // in Admin. A flat-₹ transaction's cashback never depended on the amount, so it is left alone.
+    let rate = txn.cashback_rate as number | null, type = txn.cashback_type as string | null;
+    if (rate == null) {
+      // Older transaction saved before cashback_rate existed: fall back to the offer's rate today, best effort.
+      const { data: offerRow } = await sb
+        .from("catalog_items").select("data").eq("kind", "offer").eq("id", txn.offer_id).maybeSingle();
+      const offerData = (offerRow?.data ?? {}) as { cashback?: number; cashbackType?: string };
+      rate = typeof offerData.cashback === "number" ? offerData.cashback : null;
+      type = offerData.cashbackType ?? "percent";
     }
+    if (type !== "flat" && rate != null) patch.cashback = Math.round(amount * rate / 100);
   }
 
   const { error: updErr } = await sb.from("transactions").update(patch).eq("id", txnId);

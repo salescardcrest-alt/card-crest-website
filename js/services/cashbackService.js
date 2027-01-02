@@ -66,13 +66,22 @@
     /* Activation creates the click record the whole lifecycle hangs off. The order amount is not known yet (no
        merchant network has reported it back), so it starts at 0 rather than a guess — staff fills in the real
        figure in Admin → Transactions once the network reports it, via setAmount below. A flat-₹ offer's cashback
-       does not depend on the amount, so it is already known from the moment of activation. */
+       does not depend on the amount, so it is already known from the moment of activation.
+
+       The offer's rate and unit (%, or flat ₹) are copied onto the transaction itself (cashbackRate/cashbackType)
+       rather than read live off the offer every time it is shown or recomputed. Staff can and do change an
+       offer's rate later — without this snapshot, an old session's "This session" panel would show *today's*
+       rate next to an amount/cashback that were actually computed under the rate at the time, which looks like
+       a mismatch (e.g. rate ₹127 next to a ₹1,646 cashback from when the rate was a %) even though both numbers
+       were correct when they were set. */
     activate: function (userId, offer, estimatedAmount) {
       var store = w.CC.Offers.store(offer.storeId);
       var amount = estimatedAmount || 0;
+      var rate = offer.cashback, type = offer.cashbackType || 'percent';
       var txn = {
         id: S.uid('txn'), userId: userId, storeId: offer.storeId, offerId: offer.id,
-        amount: amount, cashback: offer.cashbackType === 'flat' ? Math.round(offer.cashback) : (amount ? Math.round(amount * offer.cashback / 100) : 0),
+        amount: amount, cashback: type === 'flat' ? Math.round(rate) : (amount ? Math.round(amount * rate / 100) : 0),
+        cashbackRate: rate, cashbackType: type,
         status: 'clicked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         retailerUrl: offer.url || (store && store.url) || ''
       };
@@ -95,9 +104,11 @@
        cashback rate stands in for an offer's. A flat-₹ store's cashback is already known now; a percent
        one waits at 0 until staff enter the real order amount, same as activate(). */
     activateStore: function (userId, store) {
+      var rate = store.cashback, type = store.cashbackType || 'percent';
       var txn = {
         id: S.uid('txn'), userId: userId, storeId: store.id, offerId: null,
-        amount: 0, cashback: store.cashbackType === 'flat' ? Math.round(store.cashback) : 0,
+        amount: 0, cashback: type === 'flat' ? Math.round(rate) : 0,
+        cashbackRate: rate, cashbackType: type,
         status: 'clicked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
         retailerUrl: store.url || ''
       };
@@ -113,13 +124,22 @@
     },
 
     /* Staff records the real order amount once the merchant network reports it (Admin → Transactions). Recomputes
-       a percentage offer's cashback from it; a flat-₹ offer's cashback is unaffected, since it never depended on the amount. */
+       a percentage transaction's cashback from it, using the rate locked onto the transaction at activation
+       (cashbackRate/cashbackType) — not the store's/offer's rate today, which may since have changed. A flat-₹
+       transaction's cashback is unaffected, since it never depended on the amount. Older transactions saved
+       before cashbackRate existed fall back to the offer's/store's current rate as a best effort. */
     setAmount: function (txnId, amount) {
       var t = S.find('transactions', txnId);
       if (!t) return null;
       amount = Math.max(0, Number(amount) || 0);
-      var offer = w.CC.Offers.byId(t.offerId);
-      var cashback = offer && offer.cashbackType === 'flat' ? t.cashback : Math.round(amount * (offer ? offer.cashback : 0) / 100);
+      var type = t.cashbackType;
+      var rate = t.cashbackRate;
+      if (rate == null) {
+        var fallback = t.offerId ? w.CC.Offers.byId(t.offerId) : w.CC.Offers.store(t.storeId);
+        type = fallback ? fallback.cashbackType : 'percent';
+        rate = fallback ? fallback.cashback : 0;
+      }
+      var cashback = type === 'flat' ? Math.round(rate) : Math.round(amount * rate / 100);
       S.update('transactions', txnId, { amount: amount, cashback: cashback, updatedAt: new Date().toISOString() });
       return S.find('transactions', txnId);
     },

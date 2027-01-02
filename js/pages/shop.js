@@ -9,6 +9,15 @@
   var UI = w.CC.UI, Auth = w.CC.Auth, CB = w.CC.Cashback, O = w.CC.Offers;
   w.CC.Pages = w.CC.Pages || {};
 
+  /* The rate actually used to compute this transaction's amount/cashback — locked onto it at activation
+     (cashbackRate/cashbackType), not the offer's/store's rate today, which may since have changed. Falls
+     back to today's rate only for older transactions saved before that snapshot existed. */
+  function sessionRate(txn) {
+    if (txn.cashbackRate != null) return UI.cashbackLabel({ cashback: txn.cashbackRate, cashbackType: txn.cashbackType });
+    var fallback = txn.offerId ? O.byId(txn.offerId) : O.store(txn.storeId);
+    return fallback ? UI.cashbackLabel(fallback) : '-';
+  }
+
   var STEPS = [
     ['clicked', 'Session started', 'The store was opened from Card Crest with your tracking reference.'],
     ['tracked', 'Order seen', 'The store reported your order to the affiliate network.'],
@@ -102,7 +111,7 @@
 
       '<aside class="detail__side"><div class="stack">' +
       '<div class="panel"><h2 class="h3" style="margin-bottom:10px">This session</h2>' +
-      '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Cashback rate</span><strong>' + (txn.offerId && O.byId(txn.offerId) ? UI.cashbackLabel(O.byId(txn.offerId)) : '-') + '</strong></div>' +
+      '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Cashback rate</span><strong>' + sessionRate(txn) + '</strong></div>' +
       '<div class="spread" style="padding:9px 0; border-bottom:1px solid var(--line-soft)"><span class="muted">Order amount</span><strong style="white-space:nowrap">' + (txn.amount ? UI.money(txn.amount) : 'Not yet known') + '</strong></div>' +
       '<div class="spread" style="padding:9px 0"><span class="muted">Cashback</span><strong style="white-space:nowrap; color:var(--crest)">' + (txn.cashback ? UI.money(txn.cashback) : 'Depends on your order amount') + '</strong></div></div>' +
       '<div class="note"><strong>Keep tracking working</strong><br>Stay in this browser, turn off coupon extensions and ad-blockers for the store, and do not switch to the store’s own app mid-way.</div>' +
