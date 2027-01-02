@@ -91,6 +91,27 @@
       return txn;
     },
 
+    /* Same click record as activate(), for a store page with no specific offer picked: the store's own
+       cashback rate stands in for an offer's. A flat-₹ store's cashback is already known now; a percent
+       one waits at 0 until staff enter the real order amount, same as activate(). */
+    activateStore: function (userId, store) {
+      var txn = {
+        id: S.uid('txn'), userId: userId, storeId: store.id, offerId: null,
+        amount: 0, cashback: store.cashbackType === 'flat' ? Math.round(store.cashback) : 0,
+        status: 'clicked', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+        retailerUrl: store.url || ''
+      };
+      S.insert('transactions', txn);
+      w.CC.Notifications.push(userId, 'cashback', 'Cashback activated',
+        'Your ' + store.name + ' session is being tracked. Complete the purchase in the same session.');
+
+      if (!w.CC.Auth.remote) setTimeout(function () {
+        if (S.find('transactions', txn.id)) Cashback.setStatus(txn.id, 'tracked', true);
+      }, 12000);
+
+      return txn;
+    },
+
     /* Staff records the real order amount once the merchant network reports it (Admin → Transactions). Recomputes
        a percentage offer's cashback from it; a flat-₹ offer's cashback is unaffected, since it never depended on the amount. */
     setAmount: function (txnId, amount) {

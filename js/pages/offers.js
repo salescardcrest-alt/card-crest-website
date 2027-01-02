@@ -75,6 +75,31 @@
   }
   w.CC.Render.activate = activate;
 
+  /* Same as activate(), from a store page with no specific offer picked: tracks at the store's own rate. */
+  function activateStore(store) {
+    if (!Auth.require()) return;
+    UI.modal({
+      title: 'Activate cashback at ' + store.name,
+      body: '<p>Card Crest takes you to ' + UI.esc(store.name) + ' through your tracked link. Finish your shopping there, in this same browser, and we match the order back to your account.</p>' +
+        '<div class="note" style="margin:16px 0"><strong>Three things that break tracking:</strong> ad-blockers, coupon browser extensions, and opening the retailer in a different browser or app after activating.</div>' +
+        '<div class="spread" style="padding:14px 0; border-top:1px solid var(--line-soft)">' +
+        '<span class="muted small">Cashback rate</span><strong>' + UI.cashbackLabel(store) + '</strong></div>' +
+        '<div class="spread" style="padding:14px 0; border-top:1px solid var(--line-soft)">' +
+        '<span class="muted small">Confirms in</span><strong>30 to 90 days</strong></div>',
+      foot: '<button class="btn btn--ghost" data-x>Cancel</button>' +
+            '<button class="btn btn--primary" data-go>Continue to ' + UI.esc(store.name) + '</button>',
+      onMount: function (m) {
+        m.querySelector('[data-go]').onclick = function () {
+          var txn = CB.activateStore(Auth.current().id, store);
+          UI.closeModal();
+          var opened = w.CC.Render.openStore(txn);
+          w.CC.Router.go('#/shop/' + txn.id + (opened ? '' : '?go=1'));
+        };
+      }
+    });
+  }
+  w.CC.Render.activateStore = activateStore;
+
   function bindOfferActions(root) {
     root.querySelectorAll('[data-activate]').forEach(function (b) {
       b.onclick = function () { activate(b.dataset.activate); };
@@ -335,8 +360,8 @@
         bindOfferActions(root);
         root.querySelector('[data-activate-store]').onclick = function () {
           var best = offers.slice().sort(function (a, b) { return b.cashback - a.cashback; })[0];
-          if (!best) return UI.toast('No live offers at this store right now', 'error');
-          activate(best.id);
+          if (best) return activate(best.id);
+          activateStore(store);
         };
       }
     };
