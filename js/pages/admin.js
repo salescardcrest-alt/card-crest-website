@@ -443,6 +443,24 @@
     });
   }
 
+  /* A free-text notes field (campaign name, dates, payout terms…) that always previews as a bullet list,
+     one bullet per non-empty line, for a store or an offer. Internal: not shown to shoppers. */
+  function campaignField(id, value) {
+    return '<div class="field" style="margin-top:14px"><label for="' + id + '">Campaign details</label>' +
+      '<textarea id="' + id + '" rows="4" placeholder="One point per line — campaign name, dates, payout terms, network notes…">' + UI.esc(value || '') + '</textarea>' +
+      '<ul id="' + id + '-preview" class="benefit-list" style="margin-top:8px"></ul>' +
+      '<span class="hint">Internal notes for staff only — not shown to shoppers. Each line becomes a bullet point.</span></div>';
+  }
+  function bindCampaignPreview(m, id) {
+    var ta = m.querySelector('#' + id), preview = m.querySelector('#' + id + '-preview');
+    function render() {
+      var lines = ta.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+      preview.innerHTML = lines.map(function (l) { return '<li><span class="tick">&check;</span>' + UI.esc(l) + '</li>'; }).join('');
+    }
+    ta.oninput = render;
+    render();
+  }
+
   var LOGO_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
   function storeEditor(store) {
@@ -475,13 +493,12 @@
         (canTrack ? '' : ' disabled title="You do not have the Tracker links permission"') +
         ' value="' + UI.esc(isNew ? '' : trackerLink('store', store.id)) + '">' +
         '<span class="hint">Where a shopper is sent when they tap “Go to the store” or activate cashback. Use <code>{click}</code> where the affiliate network wants its tracking reference. Leave blank to use the store’s plain site. Same link as Admin → Catalogue → Tracker links.</span></div>' +
-        '<div class="field" style="margin-top:14px"><label for="s-campaign">Campaign details</label>' +
-        '<textarea id="s-campaign" rows="4" placeholder="Campaign name, dates, payout terms, network notes…">' + UI.esc(store.campaignDetails || '') + '</textarea>' +
-        '<span class="hint">Internal notes for staff only — not shown to shoppers.</span></div>' +
+        campaignField('s-campaign', store.campaignDetails) +
         '<label class="check" style="margin-top:16px"><input type="checkbox" id="s-pop"' + (store.popular ? ' checked' : '') + '> Show in popular stores</label>',
       foot: '<button class="btn btn--ghost" data-x>Cancel</button>' +
             '<button class="btn btn--primary" data-save>' + (isNew ? 'Add store' : 'Save changes') + '</button>',
       onMount: function (m) {
+        bindCampaignPreview(m, 's-campaign');
         m.querySelector('[data-save]').onclick = function () {
           var name = m.querySelector('#s-name').value.trim();
           if (!name) return UI.toast('The store needs a name', 'error');
@@ -567,6 +584,7 @@
         '</div>' +
         '<div class="field" style="margin-top:16px"><label for="o-terms">Terms</label>' +
         '<textarea id="o-terms">' + UI.esc(offer.terms) + '</textarea></div>' +
+        campaignField('o-campaign', offer.campaignDetails) +
         '<div class="row row--wrap" style="margin-top:14px; gap:18px">' +
         '<label class="check"><input type="checkbox" id="o-feat"' + (offer.featured ? ' checked' : '') + '> Feature it</label>' +
         '<label class="check"><input type="checkbox" id="o-trend"' + (offer.trending ? ' checked' : '') + '> Mark trending</label>' +
@@ -574,6 +592,7 @@
       foot: '<button class="btn btn--ghost" data-x>Cancel</button>' +
             '<button class="btn btn--primary" data-save>' + (isNew ? 'Add offer' : 'Save changes') + '</button>',
       onMount: function (m) {
+        bindCampaignPreview(m, 'o-campaign');
         m.querySelector('[data-save]').onclick = function () {
           var title = m.querySelector('#o-title').value.trim();
           if (!title) return UI.toast('The offer needs a title', 'error');
@@ -585,6 +604,7 @@
             expiresInDays: Number(m.querySelector('#o-exp').value) || 30,
             url: m.querySelector('#o-url').value.trim(),
             terms: m.querySelector('#o-terms').value.trim() || 'Standard cashback terms apply.',
+            campaignDetails: m.querySelector('#o-campaign').value.trim(),
             featured: m.querySelector('#o-feat').checked,
             trending: m.querySelector('#o-trend').checked,
             flash: m.querySelector('#o-flash').checked

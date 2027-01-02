@@ -13,7 +13,7 @@
     var s = Math.round(Math.abs(n)).toLocaleString('en-IN');
     return (n < 0 ? '−₹' : '₹') + s + (opts && opts.suffix ? opts.suffix : '');
   };
-  UI.pct = function (n) { return (Math.round(n * 10) / 10) + '%'; };
+  UI.pct = function (n) { return (Number(n) || 0).toFixed(1) + '%'; };
   /* A store's or offer's cashback, as a flat rupee amount when cashbackType is "flat", otherwise as a percentage. */
   UI.cashbackLabel = function (x) { return (x && x.cashbackType === 'flat') ? UI.money(x.cashback) : UI.pct(x ? x.cashback : 0); };
   UI.esc = function (s) {
